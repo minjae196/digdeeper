@@ -600,8 +600,12 @@ document.addEventListener('DOMContentLoaded', () => {
     window.playTrack = function (url, title, artist, img) {
         if (!url) return;
 
-        // Prevent overlap: Stop current track
         const player = document.getElementById('audioPlayer');
+
+        // Reset Error Handler to avoid duplicate alerts
+        player.onerror = null;
+        player.onabort = null;
+
         if (!player.paused) {
             player.pause();
             player.currentTime = 0;
@@ -610,9 +614,32 @@ document.addEventListener('DOMContentLoaded', () => {
         playerArt.src = img;
         playerTitle.textContent = title;
         playerArtist.textContent = artist;
+
+        // **Fallback System**: If audio fails to load, open YouTube
+        player.onerror = () => {
+            console.warn("Playback failed, switching to YouTube Fallback.");
+
+            // Only trigger if we are currently trying to play this specific track
+            if (player.src === url) {
+                const query = encodeURIComponent(`${title} ${artist} audio`);
+                // Use a confirming interaction or just open? User asked for "system", likely auto.
+                // But popups might be blocked. open() works best on click. 
+                // Since this is async error, popup blocker might trigger.
+                // Let's try window.open first, or alert then open.
+
+                if (confirm(`Preview failed to load. Search "${title}" on YouTube?`)) {
+                    window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
+                }
+            }
+        };
+
         player.src = url;
 
-        player.play().catch(e => console.log("Playback failed:", e));
+        player.play().catch(e => {
+            console.log("Playback start failed:", e);
+            // Ignore autoplay blocks, only handle source errors via onerror
+        });
+
         globalPlayer.classList.add('active');
     }
     // --- My Gems (Liked Tracks) ---
