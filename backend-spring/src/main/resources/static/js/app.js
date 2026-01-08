@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
         importRefreshBtn.addEventListener('click', async () => {
             if (!importedTracks || importedTracks.length === 0) return;
 
-            importRefreshBtn.style.animation = "spin 1s linear infinite";
+            importRefreshBtn.classList.add('loading');
 
             try {
                 // Get known tracks (Gems + Imported)
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (e) {
                 alert("Refresh failed: " + e.message);
             } finally {
-                importRefreshBtn.style.animation = "none";
+                importRefreshBtn.classList.remove('loading');
             }
         });
     }
@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const loadingText = reset ? "Loading..." : "Digging...";
             if (!reset) artistBtn.innerText = loadingText;
-            else artistRefreshBtn.style.animation = "spin 1s linear infinite";
+            else artistRefreshBtn.classList.add('loading');
 
             const knownTracks = await getKnownTracks();
 
@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
             alert("Failed to dig artist: " + e.message);
         } finally {
             if (!reset) artistBtn.innerText = "Dig Artist";
-            else artistRefreshBtn.style.animation = "none";
+            else artistRefreshBtn.classList.remove('loading');
         }
     }
 
@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             if (!reset) trackBtn.innerText = "Digging...";
-            else trackRefreshBtn.style.animation = "spin 1s linear infinite";
+            else trackRefreshBtn.classList.add('loading');
 
             // Search Track with Artist context
             let searchUrl = `http://localhost:8000/dig/track/search?q=${encodeURIComponent(query)}`;
@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
             alert("Failed to dig track: " + e.message);
         } finally {
             if (!reset) trackBtn.innerText = "Dig Track";
-            else trackRefreshBtn.style.animation = "none";
+            else trackRefreshBtn.classList.remove('loading');
         }
     }
 
@@ -356,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             if (!reset) genreBtn.innerText = "Exploring...";
-            else genreRefreshBtn.style.animation = "spin 1s linear infinite";
+            else genreRefreshBtn.classList.add('loading');
 
             genreContainer.style.display = 'block';
 
@@ -389,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
             alert("Failed to explore genre");
         } finally {
             if (!reset) genreBtn.innerText = "Explore Universe";
-            else genreRefreshBtn.style.animation = "none";
+            else genreRefreshBtn.classList.remove('loading');
         }
     }
 
