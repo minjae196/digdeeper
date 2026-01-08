@@ -1,0 +1,670 @@
+INFO:     Will watch for changes in these directories: ['/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [99699] using WatchFiles
+INFO:     Started server process [99721]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+[Bandit] State loaded from bandit_state.json
+[ML-Server] Importing Apple Music Playlist: https://music.apple.com/kr/playlist/%EC%86%8C%EC%9A%B8-%ED%8E%91%ED%81%AC-%EC%95%8C%EC%95%A4%EB%B9%84-%ED%9E%99%ED%95%A9-%EC%8B%A0%EB%82%98%EB%8A%94/pl.u-zPyLmj6TZ5NPvKA
+[AppleScraper] Fetching URL: https://music.apple.com/kr/playlist/%EC%86%8C%EC%9A%B8-%ED%8E%91%ED%81%AC-%EC%95%8C%EC%95%A4%EB%B9%84-%ED%9E%99%ED%95%A9-%EC%8B%A0%EB%82%98%EB%8A%94/pl.u-zPyLmj6TZ5NPvKA
+[AppleScraper] Successfully extracted 51 tracks via JSON.
+INFO:     127.0.0.1:54875 - "POST /import/apple-music-url HTTP/1.1" 200 OK
+[ML-Server] Analyzing 51 tracks for recommendation...
+[ProfileAnalyzer] Analyzing 51 tracks...
+[ProfileAnalyzer] Fetching tags for 20 top artists...
+[ML-Server] No valid user token, attempting Client Credentials flow...
+[Preview Search] Target: 'Bad Bad Bad (feat. Lil Baby)' by 'Young Thug'
+   -> Candidate: 'Bad Bad Bad (feat. Lil Baby)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bad Bad Bad (feat. Lil Baby)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bad Bad Bad (feat. Lil Baby)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bad Bad Bad (feat. Lil Baby)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bad Bad Bad (feat. Lil Baby)' by 'Young T.H.U.G.' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bad Bad Bad (feat. Lil Baby)' by 'Young T.H.U.G.' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bad Bad Bad (feat. Lil Baby)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Lil Baby' by 'Young Thug' | T_Sim: 0.42, A_Sim: 1.00
+   -> Candidate: 'Bad Bad Bad (feat. Keyshia Cole)' by 'Gucci Mane' | T_Sim: 1.00, A_Sim: 0.20
+   -> Candidate: 'Bad, Bad, Bad' by 'LANY' | T_Sim: 1.00, A_Sim: 0.14
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Novacane' by 'Frank Ocean'
+   -> Candidate: 'Novacane' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'White Ferrari' by 'Frank Ocean' | T_Sim: 0.10, A_Sim: 1.00
+   -> Candidate: 'Moon River' by 'Frank Ocean' | T_Sim: 0.33, A_Sim: 1.00
+   -> Candidate: 'Swim Good' by 'Frank Ocean' | T_Sim: 0.12, A_Sim: 1.00
+   -> Candidate: 'Godspeed' by 'Frank Ocean' | T_Sim: 0.25, A_Sim: 1.00
+   -> Candidate: 'Be Yourself' by 'Frank Ocean' | T_Sim: 0.21, A_Sim: 1.00
+   -> Candidate: 'Self Control' by 'Frank Ocean' | T_Sim: 0.20, A_Sim: 1.00
+   -> Candidate: 'Forrest Gump' by 'Frank Ocean' | T_Sim: 0.20, A_Sim: 1.00
+   -> Candidate: 'Seigfried' by 'Frank Ocean' | T_Sim: 0.12, A_Sim: 1.00
+   -> Candidate: 'Good Guy' by 'Frank Ocean' | T_Sim: 0.12, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'XO Tour Llif3' by 'Lil Uzi Vert'
+   -> Candidate: 'XO TOUR Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'XO TOUR Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'XO Tour Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'XO Tour Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'XO Tour Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'XO Tour Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'XO Tour Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'XO Tour Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'XO Tour Llif3' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Thinkin Bout You' by 'Frank Ocean'
+   -> Candidate: 'Thinkin Bout You' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Thinkin Bout You' by 'Keith Washington' | T_Sim: 1.00, A_Sim: 0.30
+   -> Candidate: 'Thinkin Bout You (Lost Kings Remix) [Mixed]' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Thinkin Bout You' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Thinkin Bout You (OurVinyl Sessions)' by 'OurVinyl & R.LUM.R' | T_Sim: 1.00, A_Sim: 0.23
+   -> Candidate: 'Thinkin Bout You (Mixed)' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Thinkin Bout You' by 'Daniela Andrade' | T_Sim: 1.00, A_Sim: 0.23
+   -> Candidate: 'Thinkin Bout You' by '11:11' | T_Sim: 1.00, A_Sim: 0.00
+   -> Candidate: 'Thinkin Bout You' by 'Pomplamoose' | T_Sim: 1.00, A_Sim: 0.27
+   -> Candidate: 'Thinkin Bout You' by 'Jamie Cullum' | T_Sim: 1.00, A_Sim: 0.26
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Fool's Paradise' by 'The Sylvers'
+   -> Candidate: 'Fool's Paradise' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Call Out My Name' by 'The Weeknd'
+   -> Candidate: 'Call Out My Name' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Call Out My Name (Live)' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Call Out My Name (The Four Performance)' by 'Leah Jenea' | T_Sim: 1.00, A_Sim: 0.30
+   -> Candidate: 'Call Out My Name' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Call Out My Name' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Call Out My Name' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Call Out My Name' by 'Seraphim' | T_Sim: 1.00, A_Sim: 0.11
+   -> Candidate: 'Call Out My Name' by 'Jackie's Boy' | T_Sim: 1.00, A_Sim: 0.19
+   -> Candidate: 'Call Out My Name' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Call Out My Name' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Call Out My Name' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Breakin' Dishes' by 'Rihanna'
+   -> Candidate: 'Breakin' Dishes' by 'Rihanna' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Breakin' Dishes' by 'Rihanna' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Breakin' Dishes (Soul Seekerz)' by 'Rihanna' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Shut Up and Drive' by 'Rihanna' | T_Sim: 0.39, A_Sim: 1.00
+   -> Candidate: 'Breakin’ Dishes (Dance Remix)' by 'MC Ya' | T_Sim: 1.00, A_Sim: 0.17
+   -> Candidate: 'Breakin' Dishes (Sped Up)' by 'Ren' | T_Sim: 1.00, A_Sim: 0.40
+   -> Candidate: 'Breakin' Dishes' by 'Ely Oaks' | T_Sim: 1.00, A_Sim: 0.13
+   -> Candidate: 'SOS' by 'Rihanna' | T_Sim: 0.24, A_Sim: 1.00
+   -> Candidate: 'Breakin Dishes' by 'Melo Nada' | T_Sim: 1.00, A_Sim: 0.25
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: '20 Min' by 'Lil Uzi Vert'
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Fashion Killa' by 'A$AP Rocky'
+   -> Candidate: 'Fashion Killa' by 'A$AP Rocky' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Sundress' by 'A$AP Rocky' | T_Sim: 0.19, A_Sim: 1.00
+   -> Candidate: 'Excuse Me' by 'A$AP Rocky' | T_Sim: 0.18, A_Sim: 1.00
+   -> Skipping 'A$AP Forever REMIX (feat. Moby, T.I. & Kid Cudi)' due to unwanted term: 'remix'
+   -> Candidate: 'Better Things' by 'A$AP Rocky' | T_Sim: 0.23, A_Sim: 1.00
+   -> Candidate: 'BAND DRUM (feat. A$AP Rocky)' by 'YG' | T_Sim: 0.27, A_Sim: 0.18
+   -> Candidate: 'Gilligan (feat. A$AP Rocky & Juicy J)' by 'DRAM' | T_Sim: 0.38, A_Sim: 0.15
+   -> Candidate: 'Errthang Valid (feat. A$AP Rocky & Cam'ron) [Remix]' by 'Smoke DZA & RFC' | T_Sim: 0.15, A_Sim: 0.35
+   -> Candidate: 'Errthang Valid (feat. A$AP Rocky & Cam’ron) [Remix]' by 'Smoke DZA & RFC' | T_Sim: 0.15, A_Sim: 0.35
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Money Longer' by 'Lil Uzi Vert'
+   -> Candidate: 'Sauce It Up' by 'Lil Uzi Vert' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock' by 'Lil Uzi Vert' | T_Sim: 0.07, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 0.22, A_Sim: 1.00
+   -> Candidate: 'The Way Life Goes (feat. Oh Wonder)' by 'Lil Uzi Vert' | T_Sim: 0.41, A_Sim: 1.00
+   -> Skipping 'All The Way Live (Spider-Man: Across the Spider-Verse)' due to unwanted term: 'live'
+   -> Candidate: 'Dark Queen' by 'Lil Uzi Vert' | T_Sim: 0.09, A_Sim: 1.00
+   -> Candidate: 'Sauce It Up' by 'Lil Uzi Vert' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'Bad and Boujee (feat. Lil Uzi Vert)' by 'Migos' | T_Sim: 0.23, A_Sim: 0.12
+   -> Candidate: 'Drankin N Smokin' by 'Future & Lil Uzi Vert' | T_Sim: 0.21, A_Sim: 0.75
+   -> Candidate: 'Pink Tape Trailer' by 'Lil Uzi Vert' | T_Sim: 0.41, A_Sim: 1.00
+   => No close match found.
+[Preview Search] Target: 'Hot (Remix) [feat. Gunna and Travis Scott]' by 'Young Thug'
+   -> Candidate: 'Hot (Remix) [feat. Gunna and Travis Scott]' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Hot (feat. Gunna)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The London (feat. J. Cole & Travis Scott)' by 'Young Thug' | T_Sim: 0.31, A_Sim: 1.00
+   -> Candidate: 'FRANCHISE (feat. Young Thug & M.I.A.)' by 'Travis Scott' | T_Sim: 0.17, A_Sim: 0.18
+   -> Candidate: 'Mile High (feat. Travis Scott & Metro Boomin)' by 'James Blake' | T_Sim: 0.17, A_Sim: 0.10
+   -> Candidate: 'Know No Better (feat. Travis Scott, Camila Cabello & Quavo)' by 'Major Lazer' | T_Sim: 0.24, A_Sim: 0.19
+   -> Candidate: 'goosebumps' by 'Travis Scott' | T_Sim: 0.15, A_Sim: 0.18
+   -> Candidate: 'DELRESTO (ECHOES) [feat. Beyoncé]' by 'Travis Scott' | T_Sim: 0.18, A_Sim: 0.18
+   -> Candidate: 'Celebrate (feat. Travis Scott & Post Malone)' by 'DJ Khaled' | T_Sim: 0.17, A_Sim: 0.21
+   -> Candidate: 'Go Crazy' by 'Chris Brown & Young Thug' | T_Sim: 0.18, A_Sim: 0.61
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'I Wonder' by 'Kanye West'
+   -> Candidate: 'I Wonder' by 'Kanye West' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'I Wonder (CEES, CS & Gordo Remix) [Mixed]' by 'Kanye West' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'I Wonder (Cees, Cs & Gordo Remix) [Mixed]' by 'Kanye West' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'I Wonder (Piano Version)' by 'thepianokid' | T_Sim: 1.00, A_Sim: 0.19
+   -> Candidate: 'I Wonder' by 'Madison Beer' | T_Sim: 1.00, A_Sim: 0.36
+   -> Candidate: 'Wonder' by 'Shawn Mendes' | T_Sim: 0.86, A_Sim: 0.45
+   -> Candidate: 'I wonder kanye west (Piano Rework)' by 'Am Meer' | T_Sim: 0.59, A_Sim: 0.35
+   -> Candidate: 'I Wonder' by 'Russell Dickerson' | T_Sim: 1.00, A_Sim: 0.15
+   -> Candidate: 'I Wonder' by 'Kellie Pickler' | T_Sim: 1.00, A_Sim: 0.33
+   -> Candidate: 'I Wonder' by 'Sturgill Simpson' | T_Sim: 1.00, A_Sim: 0.15
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Sky' by 'Playboi Carti'
+   -> Candidate: 'ALL RED' by 'Playboi Carti' | T_Sim: 0.00, A_Sim: 1.00
+   -> Candidate: 'Timeless' by 'The Weeknd & Playboi Carti' | T_Sim: 0.18, A_Sim: 0.68
+   -> Candidate: 'Miss The Rage' by 'Trippie Redd & Playboi Carti' | T_Sim: 0.12, A_Sim: 0.65
+   -> Candidate: 'Type Shit' by 'Future, Metro Boomin, Travis Scott & Playboi Carti' | T_Sim: 0.17, A_Sim: 0.43
+   -> Candidate: 'FE!N (feat. Playboi Carti)' by 'Travis Scott' | T_Sim: 0.00, A_Sim: 0.24
+   -> Candidate: 'CARNIVAL (feat. Rich The Kid, Playboi Carti)' by '¥$, Kanye West & Ty Dolla $ign' | T_Sim: 0.00, A_Sim: 0.16
+   -> Candidate: 'Flex Up' by 'Lil Yachty, Future & Playboi Carti' | T_Sim: 0.00, A_Sim: 0.58
+   -> Candidate: 'Popular (feat. Playboi Carti) [Music from the HBO Original Series The Idol]' by 'The Weeknd & Madonna' | T_Sim: 0.00, A_Sim: 0.19
+   -> Candidate: 'Same Yung N***a (feat. Playboi Carti)' by 'Gunna' | T_Sim: 0.27, A_Sim: 0.11
+   -> Candidate: 'Baguettes in the Face (feat. NAV, Playboi Carti & A Boogie wit da Hoodie)' by 'Mustard' | T_Sim: 0.08, A_Sim: 0.20
+   -> Candidate: 'Timeless' by 'The Weeknd & Playboi Carti' | T_Sim: 0.18, A_Sim: 0.68
+   => No close match found.
+[Preview Search] Target: 'Heartbeat' by 'Childish Gambino'
+   -> Candidate: 'Heartbeat' by 'Childish Gambino' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Heartbeat (Them Jeans Remix)' by 'Childish Gambino' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Me and Your Mama' by 'Childish Gambino' | T_Sim: 0.32, A_Sim: 1.00
+   -> Candidate: 'Sober' by 'Childish Gambino' | T_Sim: 0.29, A_Sim: 1.00
+   -> Candidate: 'Feels Like Summer' by 'Childish Gambino' | T_Sim: 0.15, A_Sim: 1.00
+   -> Candidate: 'Human Sacrifice' by 'Childish Gambino' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'Summertime Magic' by 'Childish Gambino' | T_Sim: 0.40, A_Sim: 1.00
+   -> Candidate: 'Still Not a Player (feat. Joe) [Radio Version]' by 'Big Punisher' | T_Sim: 0.15, A_Sim: 0.29
+   -> Candidate: 'Heartbeat' by '8-Bit Misfits' | T_Sim: 1.00, A_Sim: 0.29
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Swimming Pools (Drank)' by 'Kendrick Lamar'
+   -> Candidate: 'Swimming Pools (Drank) [Extended Version]' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Swimming Pools (Drank) [Lister Remix] [Mixed]' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Swimming Pools (Drank) [Extended Version]' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Swimming Pools (Drank)' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Swimming Pools (Drank)' by 'Twinkle Twinkle Little Rock Star' | T_Sim: 1.00, A_Sim: 0.39
+   -> Candidate: 'Swimming Pools (Drank)' by 'Unwrapped' | T_Sim: 1.00, A_Sim: 0.17
+   -> Candidate: 'Swimming Pools (Originally by Kendrick Lamar)' by 'HOT 100' | T_Sim: 1.00, A_Sim: 0.10
+   -> Candidate: 'HUMBLE.' by 'Kendrick Lamar' | T_Sim: 0.20, A_Sim: 1.00
+   -> Candidate: 'Swimming Pools (Drank) [feat. Tori Amos]' by 'Trevor Horn' | T_Sim: 1.00, A_Sim: 0.16
+   -> Candidate: 'luther' by 'Kendrick Lamar & SZA' | T_Sim: 0.10, A_Sim: 0.85
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'The Hills' by 'The Weeknd'
+   -> Candidate: 'The Hills' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The Hills' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The Hills (Daniel Ennis Remix)' by 'The Weeknd & Daniel Ennis' | T_Sim: 1.00, A_Sim: 0.59
+   -> Candidate: 'The Hills (Live)' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The Hills' by 'Vitamin String Quartet' | T_Sim: 1.00, A_Sim: 0.12
+   -> Candidate: 'The Hills' by 'Rockabye Baby!' | T_Sim: 1.00, A_Sim: 0.17
+   -> Candidate: 'The Hills (RL Grime Remix) [Mixed]' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The Hills (RL Grime Remix)' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The Hills (The Voice Performance)' by 'Bryan Bautista' | T_Sim: 1.00, A_Sim: 0.08
+   -> Candidate: 'The Hills (Originally Performed by the Weeknd) [Instrumental Karaoke]' by 'Karaoke Masterpieces' | T_Sim: 1.00, A_Sim: 0.27
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'The London (feat. J. Cole & Travis Scott)' by 'Young Thug'
+   -> Candidate: 'The London (feat. J. Cole & Travis Scott)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The London (feat. J. Cole & Travis Scott) [Mixed]' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'FRANCHISE (feat. Young Thug & M.I.A.)' by 'Travis Scott' | T_Sim: 0.21, A_Sim: 0.18
+   -> Candidate: 'In the Morning (feat. Drake)' by 'J. Cole' | T_Sim: 0.58, A_Sim: 0.12
+   -> Candidate: 'The London (Originally Performed by Young Thug, J Cole and Travis Scott) [Instrumental]' by '3 Dope Brothas' | T_Sim: 1.00, A_Sim: 0.33
+   -> Candidate: 'Purple Emoji (feat. J. Cole)' by 'Ty Dolla $ign' | T_Sim: 0.27, A_Sim: 0.27
+   -> Candidate: 'Second Emotion (feat. Travis Scott)' by 'Justin Bieber' | T_Sim: 0.50, A_Sim: 0.26
+   -> Candidate: 'Mile High (feat. Travis Scott & Metro Boomin)' by 'James Blake' | T_Sim: 0.21, A_Sim: 0.10
+   -> Candidate: 'Go Off' by 'Lil Uzi Vert, Quavo & Travis Scott' | T_Sim: 0.25, A_Sim: 0.14
+   -> Candidate: 'The London' by 'DSharp' | T_Sim: 1.00, A_Sim: 0.12
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'See You Again (feat. Kali Uchis)' by 'Tyler, The Creator'
+   -> Candidate: 'Get You (feat. Kali Uchis)' by 'Daniel Caesar' | T_Sim: 0.50, A_Sim: 0.27
+   -> Candidate: 'See You Again' by 'Miley Cyrus' | T_Sim: 1.00, A_Sim: 0.36
+   -> Candidate: 'See You Again (feat. Charlie Puth)' by 'Wiz Khalifa' | T_Sim: 1.00, A_Sim: 0.14
+   -> Candidate: 'See You Again (Rock Mafia Remix)' by 'Miley Cyrus' | T_Sim: 1.00, A_Sim: 0.36
+   -> Candidate: 'See You Again' by 'Carrie Underwood' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'See You Again (feat. Charlie Puth)' by 'Wiz Khalifa' | T_Sim: 1.00, A_Sim: 0.14
+   -> Candidate: 'See You Again' by 'The Chainsmokers, ILLENIUM & Carlie Hanson' | T_Sim: 1.00, A_Sim: 0.32
+   -> Candidate: 'See You Again (feat. Charlie Puth)' by 'Wiz Khalifa' | T_Sim: 1.00, A_Sim: 0.14
+   -> Candidate: 'See You Again' by 'RÜFÜS DU SOL' | T_Sim: 1.00, A_Sim: 0.07
+   -> Candidate: 'See You Again' by 'Carrie Underwood' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'See You Again' by 'Carrie Underwood' | T_Sim: 1.00, A_Sim: 0.18
+   => No close match found.
+[Preview Search] Target: 'Pink + White' by 'Frank Ocean'
+   -> Candidate: 'Pink + White' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Pink + White' by 'Blond Piano' | T_Sim: 1.00, A_Sim: 0.27
+   -> Candidate: 'White Ferrari' by 'Frank Ocean' | T_Sim: 0.42, A_Sim: 1.00
+   -> Candidate: 'Pink + White' by 'Vitamin String Quartet' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'Pink + White' by 'Twinkle Twinkle Little Rock Star' | T_Sim: 1.00, A_Sim: 0.28
+   -> Candidate: 'Pink + White (Merlin Bobb & Masaki Morii Remix) [Mixed]' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Pink + White (Casamena Edit) [Mixed]' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Pink + White (Mixed)' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'White (feat. John Mayer)' by 'Frank Ocean' | T_Sim: 0.62, A_Sim: 1.00
+   -> Candidate: 'Godspeed' by 'Frank Ocean' | T_Sim: 0.21, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Yanghwa BRDG' by 'Zion.T'
+   -> Candidate: 'Yanghwa BRDG' by 'Zion.T' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Yanghwa BRDG (Instrumental)' by 'Zion.T' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+INFO:     127.0.0.1:54875 - "POST /analyze-and-recommend HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55089 - "OPTIONS /dig/artist/recommend HTTP/1.1" 200 OK
+[Digging] Enriching 13 tracks with Spotify metadata...
+[Preview Search] Target: 'pick up the phone (feat. Quavo)' by 'Young Thug'
+   -> Candidate: 'pick up the phone' by 'Young Thug & Travis Scott' | T_Sim: 1.00, A_Sim: 0.59
+   -> Candidate: 'PICK UP (feat. Quavo)' by 'DaBaby' | T_Sim: 0.58, A_Sim: 0.12
+   -> Candidate: 'Pick Up the Phone' by 'Ciara' | T_Sim: 1.00, A_Sim: 0.00
+   -> Candidate: 'pick up the phone' by 'Henry Moodie' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'Pick Up the Phone (feat. Junior H & Natanael Cano)' by 'Ovi' | T_Sim: 1.00, A_Sim: 0.15
+   -> Candidate: 'Pick Up The Phone' by 'Sofi Tukker & Nonô' | T_Sim: 1.00, A_Sim: 0.31
+   -> Candidate: 'Pick Up the Phone (Arithmatix Remix)' by 'Dragonette' | T_Sim: 1.00, A_Sim: 0.30
+   -> Candidate: 'pick up the phone' by 'Henry Moodie' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'Pick Up the Phone' by 'Dragonette' | T_Sim: 1.00, A_Sim: 0.30
+   => No close match found.
+[Preview Search] Target: 'The London (feat. J. Cole & Travis Scott)' by 'Young Thug'
+   -> Candidate: 'The London (feat. J. Cole & Travis Scott)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The London (feat. J. Cole & Travis Scott) [Mixed]' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'FRANCHISE (feat. Young Thug & M.I.A.)' by 'Travis Scott' | T_Sim: 0.21, A_Sim: 0.18
+   -> Candidate: 'In the Morning (feat. Drake)' by 'J. Cole' | T_Sim: 0.58, A_Sim: 0.12
+   -> Candidate: 'The London (Originally Performed by Young Thug, J Cole and Travis Scott) [Instrumental]' by '3 Dope Brothas' | T_Sim: 1.00, A_Sim: 0.33
+   -> Candidate: 'Purple Emoji (feat. J. Cole)' by 'Ty Dolla $ign' | T_Sim: 0.27, A_Sim: 0.27
+   -> Candidate: 'Second Emotion (feat. Travis Scott)' by 'Justin Bieber' | T_Sim: 0.50, A_Sim: 0.26
+   -> Candidate: 'Mile High (feat. Travis Scott & Metro Boomin)' by 'James Blake' | T_Sim: 0.21, A_Sim: 0.10
+   -> Candidate: 'Go Off' by 'Lil Uzi Vert, Quavo & Travis Scott' | T_Sim: 0.25, A_Sim: 0.14
+   -> Candidate: 'The London' by 'DSharp' | T_Sim: 1.00, A_Sim: 0.12
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Hot (Remix) [feat. Gunna and Travis Scott]' by 'Young Thug'
+   -> Candidate: 'Hot (Remix) [feat. Gunna and Travis Scott]' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Hot (feat. Gunna)' by 'Young Thug' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'The London (feat. J. Cole & Travis Scott)' by 'Young Thug' | T_Sim: 0.31, A_Sim: 1.00
+   -> Candidate: 'FRANCHISE (feat. Young Thug & M.I.A.)' by 'Travis Scott' | T_Sim: 0.17, A_Sim: 0.18
+   -> Candidate: 'Mile High (feat. Travis Scott & Metro Boomin)' by 'James Blake' | T_Sim: 0.17, A_Sim: 0.10
+   -> Candidate: 'Know No Better (feat. Travis Scott, Camila Cabello & Quavo)' by 'Major Lazer' | T_Sim: 0.24, A_Sim: 0.19
+   -> Candidate: 'goosebumps' by 'Travis Scott' | T_Sim: 0.15, A_Sim: 0.18
+   -> Candidate: 'DELRESTO (ECHOES) [feat. Beyoncé]' by 'Travis Scott' | T_Sim: 0.18, A_Sim: 0.18
+   -> Candidate: 'Celebrate (feat. Travis Scott & Post Malone)' by 'DJ Khaled' | T_Sim: 0.17, A_Sim: 0.21
+   -> Candidate: 'Go Crazy' by 'Chris Brown & Young Thug' | T_Sim: 0.18, A_Sim: 0.61
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Mask Off' by 'Future'
+   -> Candidate: 'Mask Off' by 'Future' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Mask Off (Remix) [feat. Kendrick Lamar]' by 'Future' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Mask Off (Marshmello Remix)' by 'Future' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Mask Off (Remix) [feat. Kendrick Lamar]' by 'Future' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Mask Off (Marshmello Remix)' by 'Future' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Mask Off (Instrumental)' by 'KPH' | T_Sim: 1.00, A_Sim: 0.00
+   -> Candidate: 'Mask Off' by 'Lofi Fruits Music & Formal Chicken' | T_Sim: 1.00, A_Sim: 0.31
+   -> Candidate: 'Mask off (Originally Performed by Future) [Instrumental Version]' by 'Karaoke Freaks' | T_Sim: 1.00, A_Sim: 0.30
+   -> Candidate: 'Mask Off (Originally Performed by Future) [Instrumental Version]' by 'Karaoke Pro' | T_Sim: 1.00, A_Sim: 0.24
+   -> Candidate: 'Mask Off (Instrumental)' by 'Wicker Hans' | T_Sim: 1.00, A_Sim: 0.12
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Like That' by 'Future'
+   -> Candidate: 'Like That' by 'Future, Metro Boomin & Kendrick Lamar' | T_Sim: 1.00, A_Sim: 0.29
+   -> Candidate: 'Like That!' by 'Laila!' | T_Sim: 1.00, A_Sim: 0.00
+   -> Candidate: 'Like That' by 'Sleep Token' | T_Sim: 1.00, A_Sim: 0.24
+   -> Candidate: 'Like That' by 'JP Saxe' | T_Sim: 1.00, A_Sim: 0.15
+   -> Candidate: 'Like That (Jack's Version)' by 'Jack & Jack & SK8' | T_Sim: 1.00, A_Sim: 0.00
+   -> Candidate: 'Like That' by 'Bea Miller' | T_Sim: 1.00, A_Sim: 0.12
+   -> Candidate: 'Like That' by 'Seamus D' | T_Sim: 1.00, A_Sim: 0.14
+   -> Candidate: 'Like That (feat. Gucci Mane)' by 'Doja Cat' | T_Sim: 1.00, A_Sim: 0.14
+   -> Candidate: 'Like That (feat. The Lacs & Demun Jones)' by 'Dusty Leigh' | T_Sim: 1.00, A_Sim: 0.35
+   -> Candidate: 'like that' by 'Bea Miller' | T_Sim: 1.00, A_Sim: 0.12
+   => No close match found.
+[Preview Search] Target: 'Snake' by 'Lil Keed'
+   -> Candidate: 'BUSY (feat. Lil Keed)' by 'Duke Deuce' | T_Sim: 0.22, A_Sim: 0.33
+   -> Candidate: 'Another One (feat. Lil Keed)' by 'LiQuin' | T_Sim: 0.25, A_Sim: 0.29
+   -> Candidate: 'Get Money (feat. Trippie Redd)' by 'Lil Keed' | T_Sim: 0.29, A_Sim: 1.00
+   -> Candidate: 'Turn Down for What' by 'DJ Snake & Lil Jon' | T_Sim: 0.17, A_Sim: 0.32
+   => No close match found.
+[Preview Search] Target: 'Nameless' by 'Lil Keed'
+   -> Candidate: 'Long Way To Go' by 'Lil Keed' | T_Sim: 0.18, A_Sim: 1.00
+   -> Candidate: 'Wavy' by 'Lil Keed' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'SRT (feat. Lil Gotit)' by 'Lil Keed' | T_Sim: 0.18, A_Sim: 1.00
+   => No close match found.
+[Preview Search] Target: 'Patek Water (feat. Offset)' by 'Future'
+   -> Candidate: 'Patek Water (feat. Offset)' by 'Future & Young Thug' | T_Sim: 1.00, A_Sim: 0.50
+   -> Candidate: 'Taste (feat. Offset)' by 'Tyga' | T_Sim: 0.38, A_Sim: 0.20
+   -> Candidate: 'Baby Sitter (feat. Offset)' by 'DaBaby' | T_Sim: 0.45, A_Sim: 0.00
+   -> Candidate: 'Run It Up (feat. Offset & Moneybagg Yo)' by 'Lil Tjay' | T_Sim: 0.10, A_Sim: 0.14
+   -> Candidate: 'Transporter (feat. Offset)' by 'Lil Baby' | T_Sim: 0.36, A_Sim: 0.00
+   -> Candidate: 'Startender (feat. Offset & Tyga)' by 'A Boogie wit da Hoodie' | T_Sim: 0.48, A_Sim: 0.14
+   -> Candidate: 'MICKEY (feat. Offset & Lil Baby)' by 'Lil Yachty' | T_Sim: 0.12, A_Sim: 0.12
+   -> Candidate: 'Pray for the Drip (feat. Offset)' by 'Tee Grizzley' | T_Sim: 0.43, A_Sim: 0.33
+   -> Candidate: 'No Drama (feat. Offset)' by 'Tinashe' | T_Sim: 0.21, A_Sim: 0.31
+   -> Candidate: 'Bouncy (feat. Offset)' by 'Shenseea' | T_Sim: 0.00, A_Sim: 0.14
+   => No close match found.
+[Preview Search] Target: 'No Cap' by 'Future'
+   -> Candidate: 'No Cap' by 'Future & Young Thug' | T_Sim: 1.00, A_Sim: 0.50
+   -> Candidate: 'Vaccine (Falling Star)' by 'NoCap' | T_Sim: 0.15, A_Sim: 0.00
+   -> Candidate: 'Vaccine (Falling Star)' by 'NoCap' | T_Sim: 0.15, A_Sim: 0.00
+   -> Candidate: 'Thang For You (feat. NoCap)' by 'Rylo Rodriguez' | T_Sim: 0.32, A_Sim: 0.20
+   -> Candidate: 'Way 2 Sexy (feat. Future & Young Thug)' by 'Drake' | T_Sim: 0.12, A_Sim: 0.36
+   -> Candidate: 'Thang For You (feat. NoCap)' by 'Rylo Rodriguez' | T_Sim: 0.32, A_Sim: 0.20
+   -> Candidate: 'Cars Bring Me Out (feat. Future)' by 'Young Thug' | T_Sim: 0.17, A_Sim: 0.38
+   -> Candidate: 'FRANCHISE (REMIX) [feat. Future, Young Thug & M.I.A.]' by 'Travis Scott' | T_Sim: 0.27, A_Sim: 0.22
+   -> Candidate: 'Cars Bring Me Out (feat. Future)' by 'Young Thug' | T_Sim: 0.17, A_Sim: 0.38
+   -> Candidate: 'Hard for the Next' by 'Moneybagg Yo & Future' | T_Sim: 0.09, A_Sim: 0.46
+   => No close match found.
+[Preview Search] Target: 'fukumean' by 'Gunna'
+   -> Candidate: 'umean' by 'Gunna' | T_Sim: 0.77, A_Sim: 1.00
+   -> Candidate: 'fukumean (instrumental)' by 'Gunna' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'fukumean (aka watumean) [made popular by Gunna] [karaoke version]' by 'Party Tyme Karaoke' | T_Sim: 1.00, A_Sim: 0.09
+   -> Candidate: 'Fukumean' by 'Seener' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'Fukumean (Originally Performed By Gunna) [Karaoke]' by 'Singer's Edge Karaoke' | T_Sim: 1.00, A_Sim: 0.16
+   -> Candidate: 'Fukumean (Originally Performed By Gunna) [Instrumental]' by 'Singer's Edge Karaoke' | T_Sim: 1.00, A_Sim: 0.16
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'one of wun' by 'Gunna'
+   -> Candidate: 'one of wun' by 'Gunna' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'on one tonight' by 'Gunna' | T_Sim: 0.50, A_Sim: 1.00
+   -> Candidate: 'prada dem (feat. Offset)' by 'Gunna' | T_Sim: 0.11, A_Sim: 1.00
+   -> Candidate: 'neck on a yacht' by 'Gunna' | T_Sim: 0.32, A_Sim: 1.00
+   -> Candidate: 'whatsapp (wassam)' by 'Gunna' | T_Sim: 0.11, A_Sim: 1.00
+   -> Candidate: 'hakuna matata' by 'Gunna' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'collage' by 'Gunna' | T_Sim: 0.24, A_Sim: 1.00
+   -> Candidate: 'today i did good' by 'Gunna' | T_Sim: 0.23, A_Sim: 1.00
+   -> Candidate: 'back in the a' by 'Gunna' | T_Sim: 0.26, A_Sim: 1.00
+   -> Candidate: 'still prevail' by 'Gunna' | T_Sim: 0.09, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Twisting Our Fingers' by 'Lil Gotit'
+   -> Candidate: 'Snap Yo Fingers' by 'E-40, Lil Jon, Sean Paul & YoungBloodZ' | T_Sim: 0.69, A_Sim: 0.28
+   => No close match found.
+[Preview Search] Target: 'Drip Day N Night (feat. Gunna & Lil Keed)' by 'Lil Gotit'
+   -> Candidate: 'Drip Day N Night (feat. Gunna & Lil Keed)' by 'Lil Gotit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Turn Down for What' by 'DJ Snake & Lil Jon' | T_Sim: 0.41, A_Sim: 0.38
+   -> Candidate: 'my man...' by 'Queen Naija & Mariah the Scientist' | T_Sim: 0.27, A_Sim: 0.24
+   -> Candidate: 'Hot For Me (feat. Lil Keed & Lil Gotit)' by 'Jacquees' | T_Sim: 0.15, A_Sim: 0.00
+   -> Candidate: 'No Fifties (feat. Lil Keed & Lil Gotit) [Remix]' by 'BABY PLUG' | T_Sim: 0.15, A_Sim: 0.22
+   -> Candidate: 'Hoodie (feat. BSlime & Lil Gotit)' by 'Young Thug' | T_Sim: 0.18, A_Sim: 0.21
+   -> Candidate: 'Kick Back (feat. Lil Gotit & StickBaby)' by 'Lil Keed' | T_Sim: 0.24, A_Sim: 0.47
+   -> Candidate: 'Yeah Yeah (feat. Future & Lil Keed)' by 'Lil Gotit' | T_Sim: 0.24, A_Sim: 1.00
+   -> Candidate: 'Bookoo Bucks' by 'Nasty C, Lil Gotit & Lil Keed' | T_Sim: 0.07, A_Sim: 0.50
+   -> Candidate: 'Hoodie (feat. BSlime & Lil Gotit)' by 'Young Thug' | T_Sim: 0.18, A_Sim: 0.21
+   => MATCH FOUND! Score: 1.00
+INFO:     127.0.0.1:55089 - "POST /dig/artist/recommend HTTP/1.1" 200 OK
+[Digging] Enriching 13 tracks with Spotify metadata...
+[Preview Search] Target: 'TANG-A' by 'Bassagong'
+   -> Candidate: 'HBD' by 'Bassagong' | T_Sim: 0.00, A_Sim: 1.00
+   -> Candidate: 'Though I Have No Money' by 'Bassagong' | T_Sim: 0.22, A_Sim: 1.00
+   -> Candidate: 'Honestly' by 'Bassagong' | T_Sim: 0.15, A_Sim: 1.00
+   -> Candidate: 'My House' by 'Bassagong' | T_Sim: 0.00, A_Sim: 1.00
+   -> Candidate: 'RODEO' by 'Bassagong' | T_Sim: 0.00, A_Sim: 1.00
+   -> Candidate: 'Grae Grae (feat. Paloalto)' by 'Bassagong' | T_Sim: 0.43, A_Sim: 1.00
+   -> Candidate: 'Lonely But It′s Alright (feat. Gong)' by 'Bassagong' | T_Sim: 0.22, A_Sim: 1.00
+   -> Candidate: 'Callback (feat. Kid Milli)' by 'Bassagong' | T_Sim: 0.31, A_Sim: 1.00
+   -> Candidate: 'Missed Call (feat. Jayho & Shinae An)' by 'Bassagong' | T_Sim: 0.12, A_Sim: 1.00
+   => No close match found.
+[Preview Search] Target: 'HBD' by 'Bassagong'
+   -> Candidate: 'HBD' by 'Bassagong' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Though I Have No Money' by 'Bassagong'
+   -> Candidate: 'Though I Have No Money' by 'Bassagong' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Junk Drunk Love' by 'Legit Goons'
+   -> Candidate: 'Junk Drunk Love' by 'LEGIT GOONS' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Skit : Junk Drunk Love' by 'LEGIT GOONS' | T_Sim: 0.83, A_Sim: 1.00
+   -> Candidate: 'Surf Shop' by 'LEGIT GOONS' | T_Sim: 0.25, A_Sim: 1.00
+   -> Candidate: 'Young Scooter' by 'LEGIT GOONS' | T_Sim: 0.29, A_Sim: 1.00
+   -> Candidate: 'Orange' by 'LEGIT GOONS' | T_Sim: 0.19, A_Sim: 1.00
+   -> Candidate: 'What We Did Last Summer (Bonus Track)' by 'LEGIT GOONS' | T_Sim: 0.26, A_Sim: 1.00
+   -> Candidate: 'Hawaiian Wolf' by 'LEGIT GOONS' | T_Sim: 0.21, A_Sim: 1.00
+   -> Candidate: '7-Eleven' by 'LEGIT GOONS' | T_Sim: 0.27, A_Sim: 1.00
+   -> Candidate: 'Intro' by 'LEGIT GOONS' | T_Sim: 0.30, A_Sim: 1.00
+   -> Candidate: 'Outro' by 'LEGIT GOONS' | T_Sim: 0.30, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Surf Shop' by 'Legit Goons'
+   -> Candidate: 'Surf Shop' by 'LEGIT GOONS' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Homevideo' by 'LEGIT GOONS' | T_Sim: 0.22, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Writer's Block' by 'E SENS'
+   -> Candidate: 'Writer's Block' by 'E SENS' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Writer's Block (Instrumental)' by 'E SENS' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Malla Gang (feat. E SENS)' by 'Zion.T' | T_Sim: 0.09, A_Sim: 0.18
+   -> Candidate: 'Poison (feat. E SENS)' by 'Primary' | T_Sim: 0.32, A_Sim: 0.00
+   -> Candidate: 'Bad Girl' by 'BUMKEY' | T_Sim: 0.19, A_Sim: 0.17
+   -> Candidate: 'flight' by 'E SENS' | T_Sim: 0.21, A_Sim: 1.00
+   -> Candidate: 'The Anecdote' by 'E SENS' | T_Sim: 0.16, A_Sim: 1.00
+   -> Candidate: 'downwithyou' by 'E SENS' | T_Sim: 0.33, A_Sim: 1.00
+   -> Candidate: 'Moneybox' by 'E SENS' | T_Sim: 0.29, A_Sim: 1.00
+   -> Candidate: 'Unknown Verses' by 'E SENS' | T_Sim: 0.30, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'flight' by 'E SENS'
+   -> Candidate: 'flight' by 'E SENS' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Night Flight' by 'S.E.N.S. Project' | T_Sim: 0.67, A_Sim: 0.44
+   -> Candidate: '2000 Light Years' by 'S.E.N.S.' | T_Sim: 0.45, A_Sim: 0.80
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'The Quiett' by 'YUMDDA'
+   -> Candidate: 'The Quiett' by 'YUMDDA' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Double Up (feat. YUMDDA, The Quiett, MUSHVENOM & Layone)' by 'Koonta' | T_Sim: 0.32, A_Sim: 0.17
+   -> Candidate: 'J2B (Backing Track)' by 'YUMDDA, Deepflow, Paloalto, The Quiett & Simon Dominic' | T_Sim: 0.00, A_Sim: 0.21
+   -> Candidate: 'Forever 84 (Instrumental)' by 'YUMDDA, Deepflow, Paloalto, The Quiett & Simon Dominic' | T_Sim: 0.20, A_Sim: 0.21
+   -> Candidate: 'Mentors (From "School Rapper 4 Episode 0")' by 'The Quiett, WOOGIE, Simon Dominic, Nucksal, Jay Park, Loco, pH-1, CHANGMO, YUMDDA & Way Ched' | T_Sim: 0.12, A_Sim: 0.14
+   -> Candidate: 'I′MMA DO (feat. Woo, Keem Hyo-Eun, Nucksal & Huckleberry P)' by 'YUMDDA, Deepflow, Paloalto, The Quiett & Simon Dominic' | T_Sim: 0.12, A_Sim: 0.21
+   -> Candidate: 'I′MMA DO (Acapella) [feat. Woo, Keem Hyo-Eun, Nucksal & Huckleberry P]' by 'YUMDDA, Deepflow, Paloalto, The Quiett & Simon Dominic' | T_Sim: 0.12, A_Sim: 0.21
+   -> Candidate: 'I′MMA DO (Instrumental)' by 'YUMDDA, Deepflow, Paloalto, The Quiett & Simon Dominic' | T_Sim: 0.12, A_Sim: 0.21
+   -> Candidate: 'RUN (Instrumental)' by 'YUMDDA, Deepflow, Paloalto, The Quiett & Simon Dominic' | T_Sim: 0.15, A_Sim: 0.21
+   -> Candidate: 'Mentors (Instrumental)' by 'The Quiett, Simon Dominic, Nucksal, Jay Park, Loco, pH-1, CHANGMO, YUMDDA, Way Ched & WOOGIE' | T_Sim: 0.12, A_Sim: 0.14
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'O DARLING' by 'Jayho'
+   -> Candidate: 'O DARLING' by 'Jayho' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Huddlestone' by 'Jayho'
+   -> Candidate: 'Huddlestone' by 'Jayho' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Boogie On & On' by 'Beenzino'
+   -> Candidate: 'Boogie On & On' by 'Beenzino' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie On & On (2017 Remastered Version)' by 'Beenzino' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: '빈지노 Beenzino' by 'Black Nut' | T_Sim: 0.19, A_Sim: 0.24
+   => MATCH FOUND! Score: 1.00
+INFO:     127.0.0.1:55390 - "POST /dig/artist/recommend HTTP/1.1" 200 OK
+[ML-Server] Importing Apple Music Playlist: https://music.apple.com/kr/playlist/%EC%86%8C%EC%9A%B8-%ED%8E%91%ED%81%AC-%EC%95%8C%EC%95%A4%EB%B9%84-%ED%9E%99%ED%95%A9-%EC%8B%A0%EB%82%98%EB%8A%94/pl.u-zPyLmj6TZ5NPvKA
+[AppleScraper] Fetching URL: https://music.apple.com/kr/playlist/%EC%86%8C%EC%9A%B8-%ED%8E%91%ED%81%AC-%EC%95%8C%EC%95%A4%EB%B9%84-%ED%9E%99%ED%95%A9-%EC%8B%A0%EB%82%98%EB%8A%94/pl.u-zPyLmj6TZ5NPvKA
+[AppleScraper] Successfully extracted 51 tracks via JSON.
+INFO:     127.0.0.1:55442 - "POST /import/apple-music-url HTTP/1.1" 200 OK
+[ML-Server] Analyzing 51 tracks for recommendation...
+[ProfileAnalyzer] Analyzing 51 tracks...
+[ProfileAnalyzer] Fetching tags for 20 top artists...
+[Preview Search] Target: 'Cry of a Dreamer' by 'The Sylvers'
+   -> Candidate: 'Cry of a Dreamer' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Cry of a Dreamer (Mixed)' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Just Wanna Rock' by 'Lil Uzi Vert'
+   -> Candidate: 'Just Wanna Rock' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock (Mixed)' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock (Mixed)' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock (Remix) [Mixed]' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock (Dozarm Remix) [Mixed]' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock (Refresh Remix) [Mixed]' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock (Restricted Edit) [Mixed]' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock (Mixed)' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock (Mixed)' by 'Lil Uzi Vert' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Lost' by 'Frank Ocean'
+   -> Candidate: 'Lost [Remix] [Mixed]' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'White Ferrari' by 'Frank Ocean' | T_Sim: 0.12, A_Sim: 1.00
+   -> Candidate: 'Forrest Gump' by 'Frank Ocean' | T_Sim: 0.38, A_Sim: 1.00
+   -> Candidate: 'Self Control' by 'Frank Ocean' | T_Sim: 0.38, A_Sim: 1.00
+   -> Candidate: 'Pilot Jones' by 'Frank Ocean' | T_Sim: 0.40, A_Sim: 1.00
+   -> Candidate: 'Swim Good' by 'Frank Ocean' | T_Sim: 0.15, A_Sim: 1.00
+   -> Candidate: 'Godspeed' by 'Frank Ocean' | T_Sim: 0.33, A_Sim: 1.00
+   -> Candidate: 'Cayendo (Side A - Acoustic)' by 'Frank Ocean' | T_Sim: 0.18, A_Sim: 1.00
+   -> Candidate: 'Seigfried' by 'Frank Ocean' | T_Sim: 0.15, A_Sim: 1.00
+   -> Candidate: 'Be Yourself' by 'Frank Ocean' | T_Sim: 0.13, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'R.I.P.' by 'Playboi Carti'
+   -> Candidate: 'FE!N (feat. Playboi Carti)' by 'Travis Scott' | T_Sim: 0.00, A_Sim: 0.24
+   -> Candidate: 'Timeless' by 'The Weeknd & Playboi Carti' | T_Sim: 0.18, A_Sim: 0.68
+   -> Candidate: 'R.I.P.' by 'Rita Ora & Tinie Tempah' | T_Sim: 1.00, A_Sim: 0.29
+   -> Candidate: 'R.I.P.' by 'Rita Ora & Tinie Tempah' | T_Sim: 1.00, A_Sim: 0.29
+   -> Candidate: 'R.I.P.' by '3OH!3' | T_Sim: 1.00, A_Sim: 0.12
+   -> Candidate: 'R.I.P (feat. B.I)' by 'Kid Milli' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'R.I.P. (feat. Rita Ora & Anitta)' by 'Sofía Reyes' | T_Sim: 1.00, A_Sim: 0.17
+   -> Candidate: 'R.I.P. (Track by DJ Matsunaga)' by 'R Shitei' | T_Sim: 1.00, A_Sim: 0.29
+   -> Candidate: 'R.I.P.' by 'coldrain' | T_Sim: 1.00, A_Sim: 0.29
+   -> Candidate: 'R.I.P.' by 'half•alive & The Walters' | T_Sim: 1.00, A_Sim: 0.34
+   -> Candidate: 'Timeless' by 'The Weeknd & Playboi Carti' | T_Sim: 0.18, A_Sim: 0.68
+   => No close match found.
+[Preview Search] Target: 'Novacane' by 'Frank Ocean'
+   -> Candidate: 'Novacane' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'White Ferrari' by 'Frank Ocean' | T_Sim: 0.10, A_Sim: 1.00
+   -> Candidate: 'Moon River' by 'Frank Ocean' | T_Sim: 0.33, A_Sim: 1.00
+   -> Candidate: 'Swim Good' by 'Frank Ocean' | T_Sim: 0.12, A_Sim: 1.00
+   -> Candidate: 'Godspeed' by 'Frank Ocean' | T_Sim: 0.25, A_Sim: 1.00
+   -> Candidate: 'Be Yourself' by 'Frank Ocean' | T_Sim: 0.21, A_Sim: 1.00
+   -> Candidate: 'Self Control' by 'Frank Ocean' | T_Sim: 0.20, A_Sim: 1.00
+   -> Candidate: 'Forrest Gump' by 'Frank Ocean' | T_Sim: 0.20, A_Sim: 1.00
+   -> Candidate: 'Seigfried' by 'Frank Ocean' | T_Sim: 0.12, A_Sim: 1.00
+   -> Candidate: 'Good Guy' by 'Frank Ocean' | T_Sim: 0.12, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'I Wonder' by 'Kanye West'
+   -> Candidate: 'I Wonder' by 'Kanye West' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'I Wonder (CEES, CS & Gordo Remix) [Mixed]' by 'Kanye West' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'I Wonder (Cees, Cs & Gordo Remix) [Mixed]' by 'Kanye West' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'I Wonder (Piano Version)' by 'thepianokid' | T_Sim: 1.00, A_Sim: 0.19
+   -> Candidate: 'I Wonder' by 'Madison Beer' | T_Sim: 1.00, A_Sim: 0.36
+   -> Candidate: 'Wonder' by 'Shawn Mendes' | T_Sim: 0.86, A_Sim: 0.45
+   -> Candidate: 'I wonder kanye west (Piano Rework)' by 'Am Meer' | T_Sim: 0.59, A_Sim: 0.35
+   -> Candidate: 'I Wonder' by 'Russell Dickerson' | T_Sim: 1.00, A_Sim: 0.15
+   -> Candidate: 'I Wonder' by 'Kellie Pickler' | T_Sim: 1.00, A_Sim: 0.33
+   -> Candidate: 'I Wonder' by 'Sturgill Simpson' | T_Sim: 1.00, A_Sim: 0.15
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'HUMBLE.' by 'Kendrick Lamar'
+   -> Candidate: 'HUMBLE.' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'HUMBLE. (Mixed)' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Humble (Originally Performed by Kendrick Lamar) [Instrumental Version]' by 'Karaoke Freaks' | T_Sim: 1.00, A_Sim: 0.29
+   -> Candidate: 'The Greatest (feat. Kendrick Lamar)' by 'Sia' | T_Sim: 0.22, A_Sim: 0.24
+   -> Candidate: 'HUMBLE.' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bad Blood (feat. Kendrick Lamar)' by 'Taylor Swift' | T_Sim: 0.27, A_Sim: 0.15
+   -> Candidate: 'HUMBLE. (Bassjackers Remix) [Mixed]' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Don't Wanna Know (feat. Kendrick Lamar)' by 'Maroon 5' | T_Sim: 0.00, A_Sim: 0.27
+   -> Candidate: 'Don't Wanna Know (feat. Kendrick Lamar) [BRAVVO Remix]' by 'Maroon 5' | T_Sim: 0.00, A_Sim: 0.27
+   -> Candidate: 'Humble (In the Style of Kendrick Lamar) [Karaoke Version]' by 'Instrumental King' | T_Sim: 1.00, A_Sim: 0.19
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Starboy' by 'The Weeknd'
+   -> Candidate: 'Starboy (feat. Daft Punk)' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Starboy (feat. Daft Punk)' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Die For You' by 'The Weeknd' | T_Sim: 0.22, A_Sim: 1.00
+   -> Candidate: 'False Alarm' by 'The Weeknd' | T_Sim: 0.33, A_Sim: 1.00
+   -> Candidate: 'I Feel It Coming (feat. Daft Punk)' by 'The Weeknd' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'Starboy (feat. Daft Punk) [Kygo Remix]' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Starboy (Live)' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Secrets' by 'The Weeknd' | T_Sim: 0.29, A_Sim: 1.00
+   -> Candidate: 'A Lonely Night' by 'The Weeknd' | T_Sim: 0.10, A_Sim: 1.00
+   -> Candidate: 'Love To Lay' by 'The Weeknd' | T_Sim: 0.33, A_Sim: 1.00
+   -> Candidate: 'Starboy (feat. Daft Punk)' by 'The Weeknd' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Thinkin Bout You' by 'Frank Ocean'
+   -> Candidate: 'Thinkin Bout You' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Thinkin Bout You' by 'Keith Washington' | T_Sim: 1.00, A_Sim: 0.30
+   -> Candidate: 'Thinkin Bout You (Lost Kings Remix) [Mixed]' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Thinkin Bout You' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Thinkin Bout You (OurVinyl Sessions)' by 'OurVinyl & R.LUM.R' | T_Sim: 1.00, A_Sim: 0.23
+   -> Candidate: 'Thinkin Bout You (Mixed)' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Thinkin Bout You' by 'Daniela Andrade' | T_Sim: 1.00, A_Sim: 0.23
+   -> Candidate: 'Thinkin Bout You' by '11:11' | T_Sim: 1.00, A_Sim: 0.00
+   -> Candidate: 'Thinkin Bout You' by 'Pomplamoose' | T_Sim: 1.00, A_Sim: 0.27
+   -> Candidate: 'Thinkin Bout You' by 'Jamie Cullum' | T_Sim: 1.00, A_Sim: 0.26
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'pick up the phone (feat. Quavo)' by 'Young Thug'
+   -> Candidate: 'pick up the phone' by 'Young Thug & Travis Scott' | T_Sim: 1.00, A_Sim: 0.59
+   -> Candidate: 'PICK UP (feat. Quavo)' by 'DaBaby' | T_Sim: 0.58, A_Sim: 0.12
+   -> Candidate: 'Pick Up the Phone' by 'Ciara' | T_Sim: 1.00, A_Sim: 0.00
+   -> Candidate: 'pick up the phone' by 'Henry Moodie' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'Pick Up the Phone (feat. Junior H & Natanael Cano)' by 'Ovi' | T_Sim: 1.00, A_Sim: 0.15
+   -> Candidate: 'Pick Up The Phone' by 'Sofi Tukker & Nonô' | T_Sim: 1.00, A_Sim: 0.31
+   -> Candidate: 'Pick Up the Phone (Arithmatix Remix)' by 'Dragonette' | T_Sim: 1.00, A_Sim: 0.30
+   -> Candidate: 'pick up the phone' by 'Henry Moodie' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'Pick Up the Phone' by 'Dragonette' | T_Sim: 1.00, A_Sim: 0.30
+   => No close match found.
+[Preview Search] Target: 'Money Longer' by 'Lil Uzi Vert'
+   -> Candidate: 'Sauce It Up' by 'Lil Uzi Vert' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'Just Wanna Rock' by 'Lil Uzi Vert' | T_Sim: 0.07, A_Sim: 1.00
+   -> Candidate: '20 Min' by 'Lil Uzi Vert' | T_Sim: 0.22, A_Sim: 1.00
+   -> Candidate: 'The Way Life Goes (feat. Oh Wonder)' by 'Lil Uzi Vert' | T_Sim: 0.41, A_Sim: 1.00
+   -> Skipping 'All The Way Live (Spider-Man: Across the Spider-Verse)' due to unwanted term: 'live'
+   -> Candidate: 'Dark Queen' by 'Lil Uzi Vert' | T_Sim: 0.09, A_Sim: 1.00
+   -> Candidate: 'Sauce It Up' by 'Lil Uzi Vert' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'Bad and Boujee (feat. Lil Uzi Vert)' by 'Migos' | T_Sim: 0.23, A_Sim: 0.12
+   -> Candidate: 'Drankin N Smokin' by 'Future & Lil Uzi Vert' | T_Sim: 0.21, A_Sim: 0.75
+   -> Candidate: 'Pink Tape Trailer' by 'Lil Uzi Vert' | T_Sim: 0.41, A_Sim: 1.00
+   => No close match found.
+[Preview Search] Target: '멋지게 인사하는 법 (Hello Tutorial) (Feat. 슬기 (SEULGI) of Red Velvet)' by 'Zion.T'
+   -> Candidate: 'Hello Tutorial (feat. SEULGI)' by 'Zion.T' | T_Sim: 0.22, A_Sim: 1.00
+   => No close match found.
+[Preview Search] Target: 'DNA.' by 'Kendrick Lamar'
+   -> Candidate: 'DNA.' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'DNA.' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'DNA.' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'DNA. (David Greaney Remix) [Mixed]' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'DNA. (Remix) [Mixed]' by 'Kendrick Lamar' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bad Blood (feat. Kendrick Lamar)' by 'Taylor Swift' | T_Sim: 0.17, A_Sim: 0.15
+   -> Candidate: 'HUMBLE.' by 'Kendrick Lamar' | T_Sim: 0.00, A_Sim: 1.00
+   -> Candidate: 'luther' by 'Kendrick Lamar & SZA' | T_Sim: 0.00, A_Sim: 0.85
+   -> Candidate: 'Alright' by 'Kendrick Lamar' | T_Sim: 0.20, A_Sim: 1.00
+   -> Candidate: 'HUMBLE.' by 'Kendrick Lamar' | T_Sim: 0.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: '멋지게 인사하는 법 (Hello Tutorial) (Feat. 슬기 (SEULGI) of Red Velvet)' by 'Zion.T'
+   -> Candidate: 'Hello Tutorial (feat. SEULGI)' by 'Zion.T' | T_Sim: 0.22, A_Sim: 1.00
+   => No close match found.
+[Preview Search] Target: 'No Make Up' by 'Zion.T'
+   -> Candidate: 'No Make Up' by 'Zion.T' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'No Make Up (feat. Zion.T & HA:TFELT)' by 'Gaeko' | T_Sim: 1.00, A_Sim: 0.20
+   -> Candidate: 'No Make Up (By Zion.T(자이언티)) [Instrumental Karaoke Version]' by 'ZZang KARAOKE' | T_Sim: 1.00, A_Sim: 0.22
+   -> Candidate: 'No Make Up (By Zion.T(자이언티)) [Melody Karaoke Version]' by 'ZZang KARAOKE' | T_Sim: 1.00, A_Sim: 0.22
+   -> Candidate: 'Eat' by 'Zion.T' | T_Sim: 0.15, A_Sim: 1.00
+   -> Candidate: 'Yanghwa BRDG' by 'Zion.T' | T_Sim: 0.18, A_Sim: 1.00
+   -> Candidate: 'Merry-Go-Round (feat. Zion.T & Wonstein)' by 'sokodomo' | T_Sim: 0.09, A_Sim: 0.15
+   -> Candidate: 'The Song' by 'Zion.T' | T_Sim: 0.22, A_Sim: 1.00
+   -> Candidate: 'Just (From Young)' by 'Zion.T & Crush' | T_Sim: 0.14, A_Sim: 0.59
+   -> Candidate: 'No Make Up (feat. Bohemia)' by 'Bilal Saeed & Bloodline Music' | T_Sim: 1.00, A_Sim: 0.18
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Sky' by 'Playboi Carti'
+   -> Candidate: 'ALL RED' by 'Playboi Carti' | T_Sim: 0.00, A_Sim: 1.00
+   -> Candidate: 'Timeless' by 'The Weeknd & Playboi Carti' | T_Sim: 0.18, A_Sim: 0.68
+   -> Candidate: 'Miss The Rage' by 'Trippie Redd & Playboi Carti' | T_Sim: 0.12, A_Sim: 0.65
+   -> Candidate: 'Type Shit' by 'Future, Metro Boomin, Travis Scott & Playboi Carti' | T_Sim: 0.17, A_Sim: 0.43
+   -> Candidate: 'FE!N (feat. Playboi Carti)' by 'Travis Scott' | T_Sim: 0.00, A_Sim: 0.24
+   -> Candidate: 'CARNIVAL (feat. Rich The Kid, Playboi Carti)' by '¥$, Kanye West & Ty Dolla $ign' | T_Sim: 0.00, A_Sim: 0.16
+   -> Candidate: 'Flex Up' by 'Lil Yachty, Future & Playboi Carti' | T_Sim: 0.00, A_Sim: 0.58
+   -> Candidate: 'Popular (feat. Playboi Carti) [Music from the HBO Original Series The Idol]' by 'The Weeknd & Madonna' | T_Sim: 0.00, A_Sim: 0.19
+   -> Candidate: 'Same Yung N***a (feat. Playboi Carti)' by 'Gunna' | T_Sim: 0.27, A_Sim: 0.11
+   -> Candidate: 'Baguettes in the Face (feat. NAV, Playboi Carti & A Boogie wit da Hoodie)' by 'Mustard' | T_Sim: 0.08, A_Sim: 0.20
+   -> Candidate: 'Timeless' by 'The Weeknd & Playboi Carti' | T_Sim: 0.18, A_Sim: 0.68
+   => No close match found.
+[Preview Search] Target: 'Pink + White' by 'Frank Ocean'
+   -> Candidate: 'Pink + White' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Pink + White' by 'Blond Piano' | T_Sim: 1.00, A_Sim: 0.27
+   -> Candidate: 'White Ferrari' by 'Frank Ocean' | T_Sim: 0.42, A_Sim: 1.00
+   -> Candidate: 'Pink + White' by 'Vitamin String Quartet' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'Pink + White' by 'Twinkle Twinkle Little Rock Star' | T_Sim: 1.00, A_Sim: 0.28
+   -> Candidate: 'Pink + White (Merlin Bobb & Masaki Morii Remix) [Mixed]' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Pink + White (Casamena Edit) [Mixed]' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Pink + White (Mixed)' by 'Frank Ocean' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'White (feat. John Mayer)' by 'Frank Ocean' | T_Sim: 0.62, A_Sim: 1.00
+   -> Candidate: 'Godspeed' by 'Frank Ocean' | T_Sim: 0.21, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Without Me' by 'Eminem'
+   -> Candidate: 'Without Me' by 'Eminem' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Without Me (Remix) / Everybody Clap / Rhyme Dust (Dimension Remix) [Mixed]' by 'Eminem, Nicky Romero, Dimitri Vegas & Like Mike, MK & Dom Dolla' | T_Sim: 0.41, A_Sim: 0.19
+   -> Candidate: 'Without Me (Hardwell Remix) [Mixed]' by 'Eminem' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Without Me' by 'Eminem' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Without Me (Hardwell Bootleg) [Mixed]' by 'Eminem' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Without Me' by 'Eminem' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Without Me (Remix) [Mixed]' by 'Eminem' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Without Me (Instrumental)' by 'Eminem' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Without Me (feat. Juice WRLD)' by 'Halsey' | T_Sim: 1.00, A_Sim: 0.17
+   -> Candidate: 'Without Me (Disorder Remix) [Mixed]' by 'Eminem' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'See You Again (feat. Kali Uchis)' by 'Tyler, The Creator'
+   -> Candidate: 'Get You (feat. Kali Uchis)' by 'Daniel Caesar' | T_Sim: 0.50, A_Sim: 0.27
+   -> Candidate: 'See You Again' by 'Miley Cyrus' | T_Sim: 1.00, A_Sim: 0.36
+   -> Candidate: 'See You Again (feat. Charlie Puth)' by 'Wiz Khalifa' | T_Sim: 1.00, A_Sim: 0.14
+   -> Candidate: 'See You Again (Rock Mafia Remix)' by 'Miley Cyrus' | T_Sim: 1.00, A_Sim: 0.36
+   -> Candidate: 'See You Again' by 'Carrie Underwood' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'See You Again (feat. Charlie Puth)' by 'Wiz Khalifa' | T_Sim: 1.00, A_Sim: 0.14
+   -> Candidate: 'See You Again' by 'The Chainsmokers, ILLENIUM & Carlie Hanson' | T_Sim: 1.00, A_Sim: 0.32
+   -> Candidate: 'See You Again (feat. Charlie Puth)' by 'Wiz Khalifa' | T_Sim: 1.00, A_Sim: 0.14
+   -> Candidate: 'See You Again' by 'RÜFÜS DU SOL' | T_Sim: 1.00, A_Sim: 0.07
+   -> Candidate: 'See You Again' by 'Carrie Underwood' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'See You Again' by 'Carrie Underwood' | T_Sim: 1.00, A_Sim: 0.18
+   => No close match found.
+[Preview Search] Target: 'Boogie Fever' by 'The Sylvers'
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Boogie Fever' by 'The Sylvers' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+INFO:     127.0.0.1:55442 - "POST /analyze-and-recommend HTTP/1.1" 200 OK

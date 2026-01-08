@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Digging AI</title>
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css?v=11">
+</head>
+
+<body>
+
+    <!-- Ambient Background -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <header class="hero">
+            <nav style="position: absolute; top: 2rem; right: 2rem;">
+                <button id="myGemsBtn" class="gems-btn">❤️</button>
+            </nav>
+            <h1>Dig Deeper</h1>
+            <p class="subtitle">AI-powered music discovery. Analyze your taste from <strong>Apple Music, Spotify, or
+                    YouTube Music</strong>.</p>
+        </header>
+
+        <!-- Discovery Hub Tabs -->
+        <nav class="discovery-tabs">
+            <button class="tab-btn active" data-tab="import">🔗 Import Playlist</button>
+            <button class="tab-btn" data-tab="artist">👨‍🎤 Artist Digging</button>
+            <button class="tab-btn" data-tab="track">🎵 Track Digging</button>
+            <button class="tab-btn" data-tab="genre">🌌 Genre Universe</button>
+            <button class="tab-btn" data-tab="taste">🧠 My Taste</button>
+        </nav>
+
+        <!-- Tab Content: Import (Default) -->
+        <section id="tab-import" class="tab-content active">
+            <div class="input-card">
+                <div class="input-group">
+                    <input type="text" id="playlistUrl"
+                        placeholder="Paste Apple Music, Spotify, or YouTube Playlist URL..." autocomplete="off">
+                    <button id="analyzeBtn" class="analyze-btn">Analyze Taste</button>
+                </div>
+                <p style="color: #666; font-size: 0.9rem; margin-top: -1rem; margin-left: 0.5rem;">
+                    * Supports public playlists from all major platforms.
+                </p>
+            </div>
+        </section>
+
+        <!-- Tab Content: Artist Mode -->
+        <section id="tab-artist" class="tab-content">
+            <div class="input-card">
+                <input type="text" id="artistInput" placeholder="Enter an artist name..." autocomplete="off">
+                <button id="artistBtn" class="analyze-btn">Dig Artist</button>
+                <button id="artistRefreshBtn" class="refresh-btn" style="display:none;"
+                    title="Refresh Recommendations"></button>
+            </div>
+            <div id="artistResults" class="results-grid" style="display: none;">
+                <!-- Artist Results Injected Here -->
+            </div>
+        </section>
+
+        <!-- Tab Content: Track Mode -->
+        <section id="tab-track" class="tab-content">
+            <div class="input-card">
+                <input type="text" id="trackInput" placeholder="Enter a track name..." autocomplete="off">
+                <input type="text" id="trackArtistInput" placeholder="Enter artist name (optional)..."
+                    autocomplete="off" style="margin-top: 0.5rem;">
+                <div style="display: flex; gap: 0.5rem; width: 100%; margin-top: 1rem;">
+                    <button id="trackBtn" class="analyze-btn" style="flex: 1;">Dig Track</button>
+                    <button id="trackRefreshBtn" class="refresh-btn" style="display:none; width: 40px;"
+                        title="Refresh Recommendations"></button>
+                </div>
+            </div>
+            <div id="trackResults" class="rec-grid" style="display: none;">
+                <!-- Track Results -->
+            </div>
+        </section>
+
+        <!-- Tab Content: Genre Mode -->
+        <section id="tab-genre" class="tab-content">
+            <div class="input-card">
+                <input type="text" id="genreInput" placeholder="Enter a genre (e.g. lo-fi, jazz)..." autocomplete="off">
+                <div style="display: flex; gap: 0.5rem; width: 100%; margin-top: 1rem;">
+                    <button id="genreBtn" class="analyze-btn" style="flex: 1;">Explore Universe</button>
+                    <button id="genreRefreshBtn" class="refresh-btn" style="display:none; width: 40px;"
+                        title="Refresh Recommendations"></button>
+                </div>
+            </div>
+            <div id="genreContainer" style="display: none;">
+                <div id="mindMap" class="mind-map"></div>
+                <h3 style="margin-top: 2rem;">Top Tracks for this Galaxy</h3>
+                <div id="genreTracks" class="rec-grid"></div>
+            </div>
+        </section>
+
+        <!-- Tab Content: Taste Mode -->
+        <section id="tab-taste" class="tab-content">
+            <div style="text-align: center; padding: 2rem;">
+                <h2>Your Personalized Digging</h2>
+                <p style="color: #aaa; margin-bottom: 2rem;">Based on your Liked Songs and Import History</p>
+                <button id="digDeepBtn" class="analyze-btn" style="width: auto; padding: 1rem 3rem;">Dig Deeper (Bandit
+                    Recommendation)</button>
+            </div>
+        </section>
+
+        <!-- Loader -->
+        <div id="loader" class="loader" style="display: none;">
+            <div class="spinner"></div>
+            <p>Digging into the sonic archives...</p>
+        </div>
+
+        <!-- Main Results Section (Shared/Profile) -->
+        <main id="results" class="results-section">
+            <!-- Profile Analysis -->
+            <section class="profile-card" id="profileSection" style="display:none;">
+                <h2>Your Sonic Profile</h2>
+                <div id="tags" class="tags-container">
+                    <!-- Tags will be injected here -->
+                </div>
+            </section>
+
+            <!-- Recommendations -->
+            <section id="recSection">
+                <div class="result-header"
+                    style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+                    <h2 style="display: flex; align-items: center; gap: 10px;">
+                        ✨ Recommended Gems
+                        <button id="importRefreshBtn" class="refresh-btn" style="display:none;"></button>
+                    </h2>
+                </div>
+
+                <div id="recGrid" class="rec-grid">
+                    <!-- Recommendations will be injected here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Gems Modal -->
+        <div id="gemsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>💎 My Collected Gems</h2>
+                    <span class="close-modal">&times;</span>
+                </div>
+                <div id="gemsList" class="gems-list">
+                    <!-- Liked tracks will be here -->
+                </div>
+                <div class="modal-footer" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="text-align: center; color: #aaa; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                        Step 1: Copy your gems, Step 2: Paste in TuneMyMusic
+                    </div>
+                    <button id="exportClipboardBtn" class="action-btn" style="background: var(--accent-color);">📋 Step
+                        1:
+                        Copy List to Clipboard</button>
+                    <a href="https://www.tunemymusic.com/" target="_blank" class="action-btn"
+                        style="background: #333; text-decoration: none; text-align: center; display: block;">🚀
+                        Step 2: Open
+                        TuneMyMusic</a>
+                    <div
+                        style="text-align: left; color: #888; font-size: 0.85rem; background: rgba(255,255,255,0.05); padding: 0.8rem; border-radius: 8px; margin-top: 0.5rem;">
+                        <strong>💡 How to use:</strong><br>
+                        1. Click 'Let's Start' in TuneMyMusic.<br>
+                        2. Select source: <strong>"자유 텍스트"</strong>.<br>
+                        3. Paste your copied list into the box.<br>
+                        4. Select destination (Spotify/Apple/YouTube) to transfer!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Sticky Player -->
+        <div id="globalPlayer" class="global-player">
+            <div class="player-content">
+                <div class="now-playing">
+                    <img id="playerArt" src="https://via.placeholder.com/60" alt="" class="player-art">
+                    <div class="player-info">
+                        <h4 id="playerTitle">Select a track</h4>
+                        <p id="playerArtist">To start digging</p>
+                    </div>
+                </div>
+                <audio id="audioPlayer" controls controlsList="nodownload noplaybackrate"></audio>
+            </div>
+        </div>
+
+        <script src="js/app.js"></script>
+</body>
+
+</html>

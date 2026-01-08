@@ -1,0 +1,9 @@
+streamlit
+requests
+python-dotenv
+spotipy
+fastapi
+uvicorn[standard]
+beautifulsoup4
+httpx
+ytmusicapi
