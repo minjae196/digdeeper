@@ -1,0 +1,20 @@
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file (for local development)
+load_dotenv()
+
+# Read from environment variables (works both locally and on Railway)
+LASTFM_API_KEY = os.getenv('LASTFM_API_KEY')
+SPOTIFY_CLIENT_ID = os.getenv('SPOTIFY_CLIENT_ID')
+SPOTIFY_CLIENT_SECRET = os.getenv('SPOTIFY_CLIENT_SECRET')
+SPOTIPY_REDIRECT_URI = os.getenv('SPOTIPY_REDIRECT_URI', 'http://localhost:8080/callback')
+SPOTIPY_SCOPE = 'user-library-read playlist-read-private playlist-modify-public playlist-modify-private'
+
+# Validate required environment variables
+if not LASTFM_API_KEY:
+    raise ValueError("LASTFM_API_KEY environment variable is required")
+if not SPOTIFY_CLIENT_ID:
+    raise ValueError("SPOTIFY_CLIENT_ID environment variable is required")
+if not SPOTIFY_CLIENT_SECRET:
+    raise ValueError("SPOTIFY_CLIENT_SECRET environment variable is required")
