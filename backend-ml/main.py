@@ -28,14 +28,24 @@ app.add_middleware(
 )
 
 lastfm_client = LastFMClient()
-bandit = ThompsonSampling()
-recommender = Recommender(lastfm_client, bandit)
+
+# User-specific instances storage
+user_instances = {}  # {username: {bandit: ..., recommender: ...}}
+
+def get_user_instance(user: str):
+    """Get or create user-specific bandit and recommender instances"""
+    if user not in user_instances:
+        print(f"[Multi-User] Creating new instance for user: {user}")
+        bandit = ThompsonSampling(user=user)
+        recommender = Recommender(lastfm_client, bandit)
+        user_instances[user] = {"bandit": bandit, "recommender": recommender}
+    return user_instances[user]
 
 # --- Request Models ---
 class RecommendRequest(BaseModel):
     track_name: str
     artist_name: str
-    num_recommendations: int = 12
+    num_recommendations: int = 15
     spotify_access_token: str = None # Token passed from Java/Frontend
 
 class FeedbackRequest(BaseModel):
@@ -44,6 +54,11 @@ class FeedbackRequest(BaseModel):
 
 class ResetRequest(BaseModel):
     pass
+
+# Health check endpoint for Railway
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "service": "Music Digging ML"}
 
 # --- Routes ---
 @app.post("/recommendations")
@@ -161,6 +176,33 @@ async def export_to_spotify(request: SpotifyExportRequest):
 async def search_artist(q: str):
     return lastfm_client.search_artist(q)
 
+from youtubesearchpython import VideosSearch
+import re
+
+@app.get("/dig/youtube_video")
+def get_youtube_video(query: str):
+    try:
+        print(f"[YouTube] Searching for: '{query}'")
+        
+        # Standard YouTube Search is usually smart enough with the raw query
+        # But we can try "Query + Official" if we want to be very sure, 
+        # however, the test showed raw query worked perfectly for "NewJeans Hype Boy".
+        
+        videosSearch = VideosSearch(query, limit = 1)
+        results = videosSearch.result()
+        
+        if results and 'result' in results and len(results['result']) > 0:
+            top_video = results['result'][0]
+            print(f"[YouTube] Found: {top_video['title']} ({top_video['id']})")
+            return {"videoId": top_video['id']}
+
+        return {"videoId": None}
+    except Exception as e:
+        print(f"YouTube Search Error: {e}")
+        return {"videoId": None}
+
+
+
 # --- Helper for Enrichment ---
 def enrich_tracks_with_spotify(tracks: list, token: str):
     results = []
@@ -223,40 +265,19 @@ class DigRequest(BaseModel):
 async def dig_artist(request: DigRequest):
     artist = request.query
     exclude = set(t.lower() for t in request.exclude_tracks)
-    
-    # 1. Get Similar Artists
-    similar_artists = lastfm_client.get_similar_artists(artist, limit=5)
-    
-    # 2. Get Top Tracks
-    raw_recs = []
-    
-    # Include the searched artist's top tracks
-    top_tracks = lastfm_client.get_top_tracks_by_artist(artist, limit=10) # Fetch more to allow filtering
-    
-    added_count = 0
-    for t in top_tracks:
-        if t["name"].lower() not in exclude:
-            raw_recs.append({"name": t["name"], "artist": t["artist"]["name"], "image": "", "type": "searched"})
-            added_count += 1
-            if added_count >= 3: break
 
-    # Add tracks from similar artists
-    for sim_artist in similar_artists:
-        tracks = lastfm_client.get_top_tracks_by_artist(sim_artist["name"], limit=5)
-        count = 0
-        for t in tracks:
-            if t["name"].lower() not in exclude:
-                raw_recs.append({"name": t["name"], "artist": t["artist"]["name"], "image": "", "type": "similar"})
-                count += 1
-                if count >= 2: break
-
-    # 3. Enrich with Spotify
+    # Delegate to Recommender for Bandit + Random Sampling
     token = spotify_auth_manager.get_client_credentials_token()
-    final_tracks = enrich_tracks_with_spotify(raw_recs, token)
+    
+    # Use the new centralized logic
+    final_recs = recommender.recommend_artist_focus(artist, limit=15, exclude_ids=list(exclude))
+    
+    # Enrichment
+    enriched_tracks = enrich_tracks_with_spotify(final_recs, token)
     
     return {
-        "similar_artists": similar_artists,
-        "tracks": final_tracks
+        "similar_artists": [], 
+        "tracks": enriched_tracks
     }
 
 @app.get("/dig/track/search")
@@ -269,58 +290,39 @@ async def dig_track(request: DigRequest):
     artist = request.artist
     exclude = set(t.lower() for t in request.exclude_tracks)
 
-    # Get similar tracks
-    similar_tracks = lastfm_client.get_similar_tracks(track, artist, limit=20) # Fetch more
-    
-    # Filter
-    filtered = []
-    for t in similar_tracks:
-        if t["name"].lower() not in exclude:
-            filtered.append(t)
-            if len(filtered) >= 10: break
-
-    # Enrich
+    # Delegate to Recommender
     token = spotify_auth_manager.get_client_credentials_token()
-    # Normalize Last.fm format for helper
-    normalized = []
-    for t in filtered:
-        img = t.get("image", [{}])[-1].get("#text", "")
-        normalized.append({
-            "name": t["name"],
-            "artist": t["artist"]["name"],
-            "image": img
-        })
-        
-    return enrich_tracks_with_spotify(normalized, token)
+    
+    recs = recommender.recommend_track_focus(track, artist, limit=15, exclude_ids=list(exclude))
+    
+    return enrich_tracks_with_spotify(recs, token)
 
 @app.get("/dig/genre/map")
-async def dig_genre_map(genre: str):
-    # Get similar tags for Mind Map
-    similar_tags = lastfm_client.get_similar_tags(genre)
-    return {"center": genre, "related": similar_tags}
+def get_genre_map(genre: str, user: str = "default"):
+    print(f"[ML-Server] [User: {user}] Fetching genre map for: {genre}")
+    tags = lastfm_client.get_similar_tags(genre)
+    return {"center": genre, "related": tags}
 
 @app.post("/dig/genre/tracks")
-async def dig_genre_tracks(request: DigRequest):
-    genre = request.query
-    exclude = set(t.lower() for t in request.exclude_tracks)
-
-    top_tracks = lastfm_client.get_top_tracks_by_tag(genre, limit=20)
-    
-    normalized = []
-    count = 0
-    for t in top_tracks:
-        if t["name"].lower() not in exclude:
-             img = t.get("image", [{}])[-1].get("#text", "")
-             normalized.append({
-                 "name": t["name"],
-                 "artist": t["artist"]["name"],
-                 "image": img
-             })
-             count += 1
-             if count >= 5: break
+def get_genre_tracks(request: DigRequest, user: str = "default"):
+    print(f"[ML-Server] [User: {user}] Getting top tracks for genre: {request.query}")
+    try:
+        # Get user-specific recommender
+        instances = get_user_instance(user)
+        user_recommender = instances["recommender"]
         
-    token = spotify_auth_manager.get_client_credentials_token()
-    return enrich_tracks_with_spotify(normalized, token)
+        genre = request.query
+        exclude = set(t.lower() for t in request.exclude_tracks)
+        
+        token = spotify_auth_manager.get_client_credentials_token()
+        
+        # Use recommender's genre-focus method
+        tracks = user_recommender.recommend_genre_focus(genre, limit=15, exclude_ids=list(exclude))
+        
+        return enrich_tracks_with_spotify(tracks, token)
+    except Exception as e:
+        print(f"Error in dig/genre/tracks: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 from services.spotify_exporter import create_spotify_playlist
 from fastapi.responses import RedirectResponse
@@ -357,9 +359,13 @@ class AnalyzeRequest(BaseModel):
     exclude_ids: list[str] = []
 
 @app.post("/analyze-and-recommend")
-def analyze_and_recommend(request: AnalyzeRequest):
-    print(f"[ML-Server] Analyzing {len(request.tracks)} tracks for recommendation...")
+def analyze_and_recommend(request: AnalyzeRequest, user: str = "default"):
+    print(f"[ML-Server] [User: {user}] Analyzing {len(request.tracks)} tracks for recommendation...")
     try:
+        # Get user-specific instances
+        instances = get_user_instance(user)
+        user_recommender = instances["recommender"]
+        
         # Pre-process exclusion list
         # 1. Exclude tracks from the imported playlist itself
         # 2. Exclude explicitly provided exclude_ids (e.g. previous recommendations, known gems)
@@ -390,7 +396,28 @@ def analyze_and_recommend(request: AnalyzeRequest):
         profile_data = profile_analyzer.analyze_profile(request.tracks)
         
         # 2. Get Recommendations based on profile
-        recommendations = recommender.recommend_from_profile(profile_data, limit=20, exclude_ids=list(exclude_set))
+        # Use new default limit 15
+        if not profile_data.get("top_tags") and not profile_data.get("top_artists"):
+             print("[ML-Server] Profile analysis yielded no tags or artists. Using fallback.")
+        else:
+             print(f"[ML-Server] Profile Data: {profile_data}")
+
+        # 2. Get Recommendations based on profile
+        # Use new default limit 15
+        recommendations = user_recommender.recommend_from_profile(profile_data, limit=15, exclude_ids=list(exclude_set))
+        
+        if not recommendations:
+            print(f"[ML-Server] [User: {user}] No profile-based recommendations found. Falling back to generic popularity...")
+            # Fallback: Get top tracks for a common tag or just random popular
+            # Try to get top genre from profile?
+            top_tags = profile_data.get("top_tags", [])
+            if top_tags:
+                fallback_genre = top_tags[0]["tag"]
+                print(f"[ML-Server] [User: {user}] Fallback using user's top genre: {fallback_genre}")
+                recommendations = user_recommender.recommend_genre_focus(fallback_genre, limit=15, exclude_ids=list(exclude_set))
+            else:
+                print(f"[ML-Server] [User: {user}] Fallback using default genre 'pop'")
+                recommendations = user_recommender.recommend_genre_focus("pop", limit=15, exclude_ids=list(exclude_set))
         
         # 3. Enrich with Spotify Info (Optional, but good for UI)
         # Using internal token for search if user token not provided

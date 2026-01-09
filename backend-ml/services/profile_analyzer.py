@@ -29,7 +29,12 @@ class ProfileAnalyzer:
         # - Let's try fetching artist tags for the unique artists in the playlist.
         
         for t in tracks:
-            artist_name = t.get('artist')
+            artist_raw = t.get('artist')
+            if isinstance(artist_raw, dict):
+                artist_name = artist_raw.get('name')
+            else:
+                artist_name = artist_raw
+
             if artist_name and artist_name != "Unknown Artist":
                 artist_counts[artist_name] += 1
         

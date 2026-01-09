@@ -1,0 +1,4 @@
+# Health check endpoint for Railway
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "service": "Music Digging ML"}

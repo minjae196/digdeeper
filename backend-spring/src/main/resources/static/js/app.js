@@ -1,6 +1,114 @@
 const API_BASE = '/api/playlist';
 
+// Global username variable
+let currentUser = null;
+
+// Simple hash function for password (NOT cryptographically secure, but sufficient for friends-only app)
+async function simpleHash(text) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    // ===== LOGIN/SIGNUP SYSTEM =====
+    const loginModal = document.getElementById('loginModal');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const submitLogin = document.getElementById('submitLogin');
+    const usernameText = document.getElementById('usernameText');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userDisplay = document.getElementById('userDisplay');
+
+    // Get accounts from localStorage
+    function getAccounts() {
+        const stored = localStorage.getItem('musicDiggingAccounts');
+        return stored ? JSON.parse(stored) : {};
+    }
+
+    // Save accounts to localStorage
+    function saveAccounts(accounts) {
+        localStorage.setItem('musicDiggingAccounts', JSON.stringify(accounts));
+    }
+
+    // Check if user is logged in
+    function checkLogin() {
+        const currentSession = localStorage.getItem('musicDiggingSession');
+        if (currentSession) {
+            const session = JSON.parse(currentSession);
+            currentUser = session.username;
+            usernameText.textContent = currentUser;
+            userDisplay.style.display = 'flex';
+            loginModal.style.display = 'none';
+            return true;
+        } else {
+            userDisplay.style.display = 'none';
+            loginModal.style.display = 'flex';
+            return false;
+        }
+    }
+
+    // Login/Signup
+    if (submitLogin) {
+        submitLogin.addEventListener('click', async () => {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            if (!username || !password) {
+                alert('Please enter both username and password!');
+                return;
+            }
+
+            const accounts = getAccounts();
+            const passwordHash = await simpleHash(password);
+
+            if (accounts[username]) {
+                // Existing user - verify password
+                if (accounts[username] === passwordHash) {
+                    // Login successful
+                    localStorage.setItem('musicDiggingSession', JSON.stringify({ username }));
+                    currentUser = username;
+                    checkLogin();
+                } else {
+                    alert('❌ Incorrect password! Please try again.');
+                }
+            } else {
+                // New user - create account
+                accounts[username] = passwordHash;
+                saveAccounts(accounts);
+                localStorage.setItem('musicDiggingSession', JSON.stringify({ username }));
+                currentUser = username;
+                alert(`✅ Welcome ${username}! Your account has been created.`);
+                checkLogin();
+            }
+        });
+
+        // Allow Enter key
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') submitLogin.click();
+        });
+        usernameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') passwordInput.focus();
+        });
+    }
+
+    // Logout
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('musicDiggingSession');
+                currentUser = null;
+                location.reload();
+            }
+        });
+    }
+
+    // Initialize login check
+    checkLogin();
+
+    // ===== EXISTING CODE =====
     const analyzeBtn = document.getElementById('analyzeBtn');
     const urlInput = document.getElementById('playlistUrl');
     const loader = document.getElementById('loader');
@@ -8,27 +116,212 @@ document.addEventListener('DOMContentLoaded', () => {
     const tagsContainer = document.getElementById('tags');
     const recGrid = document.getElementById('recGrid');
     const importRefreshBtn = document.getElementById('importRefreshBtn');
+    const profileSection = document.getElementById('profileSection');
+
+    // Default Volume 30%
+    const audioPlayer = document.getElementById('audioPlayer');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const volSlider = document.getElementById('volSlider');
+
+    if (audioPlayer) {
+        audioPlayer.volume = 0.3;
+
+        // Sync Initial Slider Volume
+        if (volSlider) volSlider.value = audioPlayer.volume;
+
+        // Play/Pause Button Logic
+        if (btnPlayPause) {
+            btnPlayPause.addEventListener('click', () => {
+                if (audioPlayer.paused) {
+                    audioPlayer.play();
+                } else {
+                    audioPlayer.pause();
+                }
+            });
+        }
+
+        // Volume Slider Logic
+        if (volSlider) {
+            volSlider.addEventListener('input', (e) => {
+                audioPlayer.volume = e.target.value;
+            });
+        }
+
+        // Sync UI with Audio State
+        audioPlayer.addEventListener('play', () => {
+            if (btnPlayPause) btnPlayPause.innerText = '❚❚';
+        });
+
+        audioPlayer.addEventListener('pause', () => {
+            if (btnPlayPause) btnPlayPause.innerText = '▶';
+        });
+
+
+        audioPlayer.addEventListener('volumechange', () => {
+            if (volSlider) volSlider.value = audioPlayer.volume;
+        });
+    }
+
+    // Close Player Logic
+    const closePlayerBtn = document.getElementById('closePlayerBtn');
+    if (closePlayerBtn && audioPlayer) {
+        closePlayerBtn.addEventListener('click', () => {
+            const globalPlayer = document.getElementById('globalPlayer');
+            if (globalPlayer) {
+                globalPlayer.classList.remove('active');
+            }
+            audioPlayer.pause();
+        });
+    }
+
+    // Move Player Logic (Dock)
+    const movePlayerBtn = document.getElementById('movePlayerBtn');
+    if (movePlayerBtn) {
+        movePlayerBtn.addEventListener('click', () => {
+            const globalPlayer = document.getElementById('globalPlayer');
+            if (globalPlayer) {
+                // Cycle: Bottom (default) -> Right -> Left -> Bottom
+                if (globalPlayer.classList.contains('side-mode')) {
+                    // Right -> Left
+                    globalPlayer.classList.remove('side-mode');
+                    globalPlayer.classList.add('side-mode-left');
+                } else if (globalPlayer.classList.contains('side-mode-left')) {
+                    // Left -> Bottom
+                    globalPlayer.classList.remove('side-mode-left');
+                } else {
+                    // Bottom -> Right
+                    globalPlayer.classList.add('side-mode');
+                }
+            }
+        });
+    }
 
     // Store current recommendations for specific exclusion during refresh
     let currentRecs = [];
 
+    // --- UI Transition Helpers ---
+    function switchLayoutToResults(activeResultId) {
+        document.body.classList.add('mode-results');
+
+        // Explicitly hide the Dig Deeper button container to avoid confusion
+        const tasteTab = document.getElementById('tab-taste');
+        if (tasteTab) {
+            const btn = tasteTab.querySelector('.analyze-btn');
+            if (activeResultId === 'results' && btn) btn.style.display = 'none';
+        }
+
+        ['results', 'artistResults', 'trackResults', 'genreContainer'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+
+            if (id === activeResultId) {
+                if (id === 'results') {
+                    el.classList.add('visible');
+                    el.style.display = 'flex'; // Enforce flex
+                } else {
+                    el.style.display = 'block';
+                }
+            } else {
+                if (id === 'results') {
+                    el.classList.remove('visible');
+                    el.style.display = 'none';
+                } else {
+                    el.style.display = 'none';
+                }
+            }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const backHomeBtn = document.getElementById('backHomeBtn');
+    if (backHomeBtn) {
+        backHomeBtn.addEventListener('click', () => {
+            document.body.classList.remove('mode-results');
+            ['results', 'artistResults', 'trackResults', 'genreContainer'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === 'results') el.classList.remove('visible');
+                else el.style.display = 'none';
+            });
+        });
+    }
+
+    // Helper: Enable Enter key to trigger buttons
+    function setupEnterKey(inputId, buttonId) {
+        const input = document.getElementById(inputId);
+        const btn = document.getElementById(buttonId);
+        if (input && btn) {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    btn.click();
+                }
+            });
+        }
+    }
+
+    // Setup Enter Keys
+    setupEnterKey('playlistUrl', 'analyzeBtn');
+    setupEnterKey('artistInput', 'artistBtn');
+    setupEnterKey('trackInput', 'trackBtn');
+    setupEnterKey('trackArtistInput', 'trackBtn'); // Also for artist field in track dig
+    setupEnterKey('genreInput', 'genreBtn');
+
     // Store imported tracks to use for deduplication
     let importedTracks = [];
+
+    // --- Unified Loader & Layout ---
+    function showGlobalLoader() {
+        // 1. Switch layout to Results Mode immediately
+        document.body.classList.add('mode-results');
+
+        // 2. Hide all result containers & Show Loader
+        ['artistResults', 'trackResults', 'genreContainer', 'results'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none'; // logic varies slightly but hiding wrapper works
+            if (id === 'results') el.classList.remove('visible');
+        });
+
+        // Ensure wrappers are hidden (Artist/Track specific wrappers added recently in HTML)
+        const specificWrappers = ['artistResults', 'trackResults'];
+        specificWrappers.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+
+        const loader = document.getElementById('loader');
+        if (loader) loader.style.display = 'block';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideGlobalLoader() {
+        const loader = document.getElementById('loader');
+        if (loader) loader.style.display = 'none';
+    }
 
     // Helper to get all known tracks (Imported + Gems)
     async function getKnownTracks() {
         const known = new Set();
 
-        // Add imported
+        // Add imported tracks in "Name - Artist" format
         if (importedTracks) {
-            importedTracks.forEach(t => known.add(t.name.toLowerCase()));
+            importedTracks.forEach(t => {
+                const artist = typeof t.artist === 'string' ? t.artist : (t.artist?.name || '');
+                if (t.name && artist) {
+                    known.add(`${t.name} - ${artist}`);
+                }
+            });
         }
 
-        // Add gems (fetch fresh)
+        // Add gems (fetch fresh) in "Name - Artist" format
         try {
             const res = await fetch(`${API_BASE}/liked`);
             const gems = await res.json();
-            gems.forEach(t => known.add(t.name.toLowerCase()));
+            gems.forEach(t => {
+                if (t.name && t.artist) {
+                    known.add(`${t.name} - ${t.artist}`);
+                }
+            });
         } catch (e) { /* ignore */ }
 
         return Array.from(known);
@@ -42,8 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Reset UI
-        resultsSection.classList.remove('visible');
-        loader.style.display = 'block';
+        showGlobalLoader();
         analyzeBtn.disabled = true;
 
         try {
@@ -58,9 +350,8 @@ document.addEventListener('DOMContentLoaded', () => {
             renderProfile(result.profile);
             renderRecommendations(result.recommendations);
 
-            loader.style.display = 'none';
-            loader.style.display = 'none';
-            resultsSection.classList.add('visible');
+            hideGlobalLoader();
+            switchLayoutToResults('results');
 
             // Show Refresh Button
             if (importRefreshBtn) importRefreshBtn.style.display = 'inline-block';
@@ -70,7 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error(error);
             alert('Error: ' + error.message);
-            loader.style.display = 'none';
+            hideGlobalLoader();
         } finally {
             analyzeBtn.disabled = false;
         }
@@ -116,54 +407,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Import Refresh Logic ---
+    // --- Import Refresh Logic ---
     if (importRefreshBtn) {
         importRefreshBtn.addEventListener('click', async () => {
-            if (!importedTracks || importedTracks.length === 0) return;
-
             importRefreshBtn.classList.add('loading');
 
             try {
-                // Get known tracks (Gems + Imported)
-                const knownTracks = await getKnownTracks();
+                // Determine tracks based on source
+                let tracksToAnalyze = [];
+                if (window.activeSource === 'liked') {
+                    // Fetch latest liked tracks
+                    const res = await fetch(`${API_BASE}/liked`);
+                    const liked = await res.json();
+                    tracksToAnalyze = liked.map(t => ({ name: t.name, artist: t.artist }));
+                } else {
+                    // Default to imported tracks
+                    tracksToAnalyze = importedTracks;
+                }
 
-                // Add current displayed recommendations to exclusions to ensure freshness
-                // (currentRecs is populated after every successful analysis)
+                if (!tracksToAnalyze || tracksToAnalyze.length === 0) {
+                    alert("No tracks to refresh from!");
+                    return;
+                }
+
+                //  Gems list (Liked songs from backend)
+                const knownTracks = await getKnownTracks();
                 const recsToExclude = currentRecs || [];
 
-                // We need to send ALL exclusions. 
-                // However, analyzeTracks calls '/analyze' which only takes 'tracks'.
-                // We need to use '/analyze-and-recommend' OR modify analyzeTracks to accept exclusions.
-                // The current '/analyze' endpoint in main.py calls 'analyze_profile_endpoint' which doesn't seem to take exclusions directly?
-                // Wait, in the Python code viewed earlier, 'analyze-and-recommend' TAKES exclusions.
-                // We should use that endpoint for refreshing.
-
-                // Let's manually call fetch here to be precise, rather than refactoring analyzeTracks which is used by initial load.
-
-                const response = await fetch(`${API_BASE}-ml/analyze-and-recommend`, { // Bypassing Spring if needed, or use specific endpoint
+                // Use currentUser for multi-user support
+                const userParam = currentUser ? `?user=${encodeURIComponent(currentUser)}` : '';
+                const res = await fetch(`http://localhost:8000/analyze-and-recommend${userParam}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        tracks: importedTracks,
-                        exclude_ids: [...knownTracks, ...recsToExclude]
-                    })
-                });
-
-                // Ideally we should use the same endpoint as analyzeTracks but passed with exclusions.
-                // Looking at app.js line 1, API_BASE = '/api/playlist'.
-                // The backend-spring proxies '/api/playlist/analyze' to python.
-                // Does Spring proxy pass extra fields? Usually yes.
-                // Let's try sending exclude_ids to the existing helper if we modify it, OR just call direct here.
-                // For safety and "hot fix" speed, I will use the direct port 8000 call if possible, OR just use the Spring endpoint if it supports it.
-                // The user's previous context mentioned "Direct ML Service Calls: For prototyping speed... bypassing the Spring Boot proxy".
-                // So I should call http://localhost:8000/analyze-and-recommend directly? 
-                // Or /dig/analyze? 
-                // Viewing main.py in previous turn showed: @app.post("/analyze-and-recommend")
-
-                const res = await fetch('http://localhost:8000/analyze-and-recommend', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        tracks: importedTracks,
+                        tracks: tracksToAnalyze,
                         exclude_ids: [...knownTracks, ...recsToExclude]
                     })
                 });
@@ -175,6 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentRecs = result.recommendations.map(r => `${r.name} - ${r.artist}`);
 
             } catch (e) {
+                console.error(e);
                 alert("Refresh failed: " + e.message);
             } finally {
                 importRefreshBtn.classList.remove('loading');
@@ -183,6 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderProfile(profile) {
+        if (profileSection) profileSection.style.display = 'block';
         tagsContainer.innerHTML = '';
 
         // Combine artists and tags for a rich tag cloud
@@ -208,12 +487,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabContents = document.querySelectorAll('.tab-content');
 
     tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            // Remove active
+        tab.addEventListener('click', (e) => {
+            e.preventDefault();
+            // PERSISTENCE CHECK:
+            // If we are already in 'mode-results', we MUST PRESERVE it.
+            // We only switch the input tab.
+            const isResultsMode = document.body.classList.contains('mode-results');
+
+            if (isResultsMode) {
+                // Determine if we need to do anything special? No.
+                // Just let the input switch.
+                console.log('Maintaining Results Mode on Tab Switch');
+            } else {
+                console.log('Switching Tabs in Home Mode');
+            }
+
+            // Always ensure My Taste button is reset (in case we return to it)
+            const tasteTab = document.getElementById('tab-taste');
+            if (tasteTab) {
+                tasteTab.style.removeProperty('display');
+                const btn = tasteTab.querySelector('.analyze-btn');
+                if (btn) btn.style.display = 'block';
+            }
+
+            // Switch Active Tab
             tabs.forEach(t => t.classList.remove('active'));
             tabContents.forEach(c => c.classList.remove('active'));
 
-            // Add active
             tab.classList.add('active');
             const target = document.getElementById(`tab-${tab.dataset.tab}`);
             if (target) {
@@ -226,7 +526,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const artistBtn = document.getElementById('artistBtn');
     const artistRefreshBtn = document.getElementById('artistRefreshBtn');
     const artistInput = document.getElementById('artistInput');
-    const artistResults = document.getElementById('artistResults');
+    const artistContainer = document.getElementById('artistResults'); // Wrapper used for switching
+    // New Grid ID
+    const artistGrid = document.getElementById('artistGrid');
 
     // Function to perform Artist Digging
     async function digArtist(reset = false) {
@@ -235,12 +537,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             if (reset) {
-                artistResults.innerHTML = '';
+                artistGrid.innerHTML = '';
             }
 
             const loadingText = reset ? "Loading..." : "Digging...";
-            if (!reset) artistBtn.innerText = loadingText;
-            else artistRefreshBtn.classList.add('loading');
+            if (!reset) {
+                artistBtn.innerText = loadingText;
+                showGlobalLoader();
+            } else {
+                artistRefreshBtn.classList.add('loading');
+            }
 
             const knownTracks = await getKnownTracks();
 
@@ -254,21 +560,26 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await res.json();
 
-            artistResults.style.display = 'grid';
+            // Toggle Visibility of Wrapper
+            switchLayoutToResults('artistResults');
 
             // If refreshing, maybe clear first? Yes.
-            if (reset) artistResults.innerHTML = '';
+            if (reset) artistGrid.innerHTML = '';
 
-            renderRecommendations(data.tracks, artistResults);
+            renderRecommendations(data.tracks, artistGrid);
 
             // Show Refresh Button after first search
-            artistRefreshBtn.style.display = 'flex';
+            artistRefreshBtn.style.display = 'grid'; // Matches the CSS fix (grid/place-items)
 
         } catch (e) {
             alert("Failed to dig artist: " + e.message);
         } finally {
-            if (!reset) artistBtn.innerText = "Dig Artist";
-            else artistRefreshBtn.classList.remove('loading');
+            if (!reset) {
+                artistBtn.innerText = "Dig Artist";
+                hideGlobalLoader();
+            } else {
+                artistRefreshBtn.classList.remove('loading');
+            }
         }
     }
 
@@ -281,7 +592,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const trackRefreshBtn = document.getElementById('trackRefreshBtn');
     const trackInput = document.getElementById('trackInput');
     const trackArtistInput = document.getElementById('trackArtistInput');
-    const trackResults = document.getElementById('trackResults');
+    const trackContainer = document.getElementById('trackResults'); // Wrapper
+    // New Grid ID
+    const trackGrid = document.getElementById('trackGrid');
 
     async function digTrack(reset = false) {
         const query = trackInput.value.trim();
@@ -289,8 +602,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!query) return;
 
         try {
-            if (!reset) trackBtn.innerText = "Digging...";
-            else trackRefreshBtn.classList.add('loading');
+            if (!reset) {
+                trackBtn.innerText = "Digging...";
+                showGlobalLoader();
+            } else {
+                trackRefreshBtn.classList.add('loading');
+            }
 
             // Search Track with Artist context
             let searchUrl = `http://localhost:8000/dig/track/search?q=${encodeURIComponent(query)}`;
@@ -303,6 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (searchData.length === 0) {
                 alert("Track not found!");
+                hideGlobalLoader();
                 return;
             }
 
@@ -322,19 +640,24 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const recData = await recRes.json();
 
-            trackResults.style.display = 'grid';
+            // Toggle Wrapper
+            switchLayoutToResults('trackResults');
 
-            if (reset) trackResults.innerHTML = '';
-            renderRecommendations(recData, trackResults);
+            if (reset) trackGrid.innerHTML = '';
+            renderRecommendations(recData, trackGrid);
 
-            trackRefreshBtn.style.display = 'flex';
+            trackRefreshBtn.style.display = 'grid'; // CSS fix
 
         } catch (e) {
             console.error(e);
             alert("Failed to dig track: " + e.message);
         } finally {
-            if (!reset) trackBtn.innerText = "Dig Track";
-            else trackRefreshBtn.classList.remove('loading');
+            if (!reset) {
+                trackBtn.innerText = "Dig Track";
+                hideGlobalLoader();
+            } else {
+                trackRefreshBtn.classList.remove('loading');
+            }
         }
     }
 
@@ -346,31 +669,46 @@ document.addEventListener('DOMContentLoaded', () => {
     const genreBtn = document.getElementById('genreBtn');
     const genreRefreshBtn = document.getElementById('genreRefreshBtn');
     const genreInput = document.getElementById('genreInput');
+    const genreSelector = document.getElementById('genreSelector');
     const genreContainer = document.getElementById('genreContainer');
     const mindMap = document.getElementById('mindMap');
     const genreTracks = document.getElementById('genreTracks');
+
+    // Genre Selector: Auto-fill input when genre is selected
+    if (genreSelector) {
+        genreSelector.addEventListener('change', () => {
+            if (genreSelector.value) {
+                genreInput.value = genreSelector.value;
+            }
+        });
+    }
 
     async function digGenre(reset = false) {
         const genre = genreInput.value.trim();
         if (!genre) return;
 
         try {
-            if (!reset) genreBtn.innerText = "Exploring...";
-            else genreRefreshBtn.classList.add('loading');
-
-            genreContainer.style.display = 'block';
-
-            // 1. Get Interaction Map (Only on first load or if specific logic, but let's refresh everything)
             if (!reset) {
-                // We don't need to refresh MindMap every time, just tracks.
-                const mapRes = await fetch(`http://localhost:8000/dig/genre/map?genre=${encodeURIComponent(genre)}`);
-                const mapData = await mapRes.json();
-                renderMindMap(mapData.center, mapData.related);
+                genreBtn.innerText = "Exploring...";
+                showGlobalLoader();
+            } else {
+                genreRefreshBtn.classList.add('loading');
+            }
+
+            // 1. Get Interaction Map (Only on first load)
+            let mapData = null;
+            if (!reset) {
+                const userParam = currentUser ? `&user=${encodeURIComponent(currentUser)}` : '';
+                const mapRes = await fetch(`http://localhost:8000/dig/genre/map?genre=${encodeURIComponent(genre)}${userParam}`);
+                if (mapRes.ok) {
+                    mapData = await mapRes.json();
+                }
             }
 
             // 2. Get Top Tracks
             const knownTracks = await getKnownTracks();
-            const trackRes = await fetch(`http://localhost:8000/dig/genre/tracks`, {
+            const userParam = currentUser ? `?user=${encodeURIComponent(currentUser)}` : '';
+            const trackRes = await fetch(`http://localhost:8000/dig/genre/tracks${userParam}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -383,13 +721,29 @@ document.addEventListener('DOMContentLoaded', () => {
             if (reset) genreTracks.innerHTML = '';
             renderRecommendations(trackData, genreTracks);
 
-            genreRefreshBtn.style.display = 'flex';
+            // Show results
+            hideGlobalLoader();
+            switchLayoutToResults('genreContainer');
+
+            // Render Mind Map AFTER layout switch (and transition)
+            if (mapData) {
+                setTimeout(() => {
+                    renderMindMap(mapData.center, mapData.related);
+                }, 550); // Ensure container width is stable
+            }
+
+            genreRefreshBtn.style.display = 'grid';
 
         } catch (e) {
+            console.error(e);
             alert("Failed to explore genre");
         } finally {
-            if (!reset) genreBtn.innerText = "Explore Universe";
-            else genreRefreshBtn.classList.remove('loading');
+            if (!reset) {
+                genreBtn.innerText = "Explore Universe";
+                hideGlobalLoader();
+            } else {
+                genreRefreshBtn.classList.remove('loading');
+            }
         }
     }
 
@@ -399,13 +753,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderMindMap(center, related) {
         mindMap.innerHTML = '';
 
-        // Create SVG Layer
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.classList.add('map-svg');
-        mindMap.appendChild(svg);
-
-        const width = mindMap.offsetWidth;
-        const height = mindMap.offsetHeight;
+        const width = mindMap.clientWidth || 800;
+        const height = mindMap.clientHeight || 500;
         const centerX = width / 2;
         const centerY = height / 2;
 
@@ -413,58 +762,82 @@ document.addEventListener('DOMContentLoaded', () => {
         const centerNode = document.createElement('div');
         centerNode.className = 'map-node center';
         centerNode.innerText = center;
-        // Position manually to ensure centering logic matches lines
-        // CSS handles sizing, but let's set left/top to 50%
+        centerNode.style.left = `${centerX}px`;
+        centerNode.style.top = `${centerY}px`;
+        centerNode.style.transform = 'translate(-50%, -50%)';
         mindMap.appendChild(centerNode);
 
-        // Calculate orbital positions
-        const radius = Math.min(width, height) * 0.35; // 35% of container size
-        const total = related.length;
+        // Organic Scattered Layout with Collision Detection
+        const count = related.length;
+        const baseRadius = Math.min(width, height) * 0.38; // Increased from 0.35
+        const placedNodes = [{ x: centerX, y: centerY, radius: 80 }]; // Track placed nodes
 
         related.forEach((tag, i) => {
-            const angle = (i / total) * 2 * Math.PI - (Math.PI / 2); // Start at top
-
-            // Randomize radius slightly for organic feel
-            const organicRadius = radius + (Math.random() * 40 - 20);
-
-            const x = centerX + Math.cos(angle) * organicRadius;
-            const y = centerY + Math.sin(angle) * organicRadius;
-
-            // Draw Line (Center to Node)
-            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            line.setAttribute("x1", centerX);
-            line.setAttribute("y1", centerY);
-            line.setAttribute("x2", x);
-            line.setAttribute("y2", y);
-            line.classList.add('map-line');
-            svg.appendChild(line);
-
-            // Create Node
             const node = document.createElement('div');
             node.className = 'map-node related';
             node.innerText = tag;
 
-            // Set position (centering the node div)
-            // Node size is approx 100px, so offset by 50px
-            node.style.left = `${x - 50}px`;
-            node.style.top = `${y - 50}px`;
+            // Random size for organic feel
+            const size = 80 + Math.random() * 40;
+            const nodeRadius = size / 2;
+            node.style.width = `${size}px`;
+            node.style.height = `${size}px`;
 
-            // Add staggered animation delay
-            node.style.animationDelay = `${Math.random() * 2}s`;
+            // Try to find a non-overlapping position
+            let x, y;
+            let attempts = 0;
+            const maxAttempts = 50;
+            let placed = false;
+
+            while (!placed && attempts < maxAttempts) {
+                // Calculate Position with organic randomness
+                const baseAngle = (i / count) * 2 * Math.PI;
+                const angleJitter = (Math.random() - 0.5) * 0.6; // Reduced jitter
+                const angle = baseAngle + angleJitter;
+
+                // Vary the radius, push nodes further out on failed attempts
+                const radiusJitter = (Math.random() - 0.5) * 0.3;
+                const expandFactor = 1 + (attempts * 0.02); // Gradually expand
+                const radius = baseRadius * (1 + radiusJitter) * expandFactor;
+
+                x = centerX + Math.cos(angle) * radius;
+                y = centerY + Math.sin(angle) * radius;
+
+                // Check collision with all placed nodes
+                let collision = false;
+                for (const placedNode of placedNodes) {
+                    const dx = x - placedNode.x;
+                    const dy = y - placedNode.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const minDistance = nodeRadius + placedNode.radius + 10; // 10px buffer
+
+                    if (distance < minDistance) {
+                        collision = true;
+                        break;
+                    }
+                }
+
+                if (!collision) {
+                    placed = true;
+                    placedNodes.push({ x, y, radius: nodeRadius });
+                }
+                attempts++;
+            }
+
+            // Use the last calculated position (even if overlapping after max attempts)
+
+            node.style.left = `${x}px`;
+            node.style.top = `${y}px`;
+            node.style.transform = 'translate(-50%, -50%)';
+
+            // Randomize Animation
+            node.style.animationDelay = `-${Math.random() * 5}s`;
+            node.style.animationDuration = `${6 + Math.random() * 4}s`;
 
             node.onclick = () => {
                 genreInput.value = tag;
                 genreBtn.click();
             };
-
-            // Hover effect on line
-            node.addEventListener('mouseenter', () => {
-                line.style.stroke = 'var(--accent-color)';
-                line.style.strokeOpacity = '0.8';
-            });
-            node.addEventListener('mouseleave', () => {
-                line.style.stroke = 'rgba(255, 255, 255, 0.1)';
-            });
 
             mindMap.appendChild(node);
         });
@@ -476,11 +849,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // Fetch liked gems first
         try {
             digDeepBtn.innerText = "Analyzing Gems...";
+            showGlobalLoader(); // Use global loader
+
             const res = await fetch(`${API_BASE}/liked`);
             const likedTracks = await res.json();
 
             if (likedTracks.length < 3) {
                 alert("You need at least 3 gems to dig deeper! Go like some songs first.");
+                hideGlobalLoader(); // Hide if returning early
                 return;
             }
 
@@ -501,15 +877,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Switch to Results Tab (hidden one, or just show in taste tab?)
             // Let's show in the main Results section below the tabs
-            resultsSection.classList.add('visible');
+            hideGlobalLoader();
+
+            // Force Hide the Input Tab manually to guarantee UI switch
+            const tasteTab = document.getElementById('tab-taste');
+            if (tasteTab) tasteTab.style.setProperty('display', 'none', 'important');
+
+            // Enable Refresh Button for My Taste
+            window.activeSource = 'liked';
+            const importRefreshBtn = document.getElementById('importRefreshBtn');
+            if (importRefreshBtn) importRefreshBtn.style.display = 'block'; // Make sure it's visible
+
+            switchLayoutToResults('results');
             renderProfile(data.profile);
             renderRecommendations(data.recommendations);
 
-            // Scroll to results
-            resultsSection.scrollIntoView({ behavior: 'smooth' });
-
         } catch (e) {
             alert("Digging failed: " + e.message);
+            hideGlobalLoader();
         } finally {
             digDeepBtn.innerText = "Dig Deeper (Bandit Recommendation)";
         }
@@ -545,8 +930,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Fallback: YouTube Search
                 overlay.style.cursor = 'pointer';
                 overlay.onclick = () => {
-                    const query = encodeURIComponent(`${rec.name} ${rec.artist} audio`);
-                    window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
+                    const query = encodeURIComponent(`${rec.name} ${rec.artist}`);
+                    // Fetch top video ID from backend for direct playback
+                    fetch(`http://localhost:8000/dig/youtube_video?query=${query}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.videoId) {
+                                window.open(`https://www.youtube.com/watch?v=${data.videoId}`, '_blank');
+                            } else {
+                                window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
+                            }
+                        })
+                        .catch(() => {
+                            window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
+                        });
                 };
 
                 const playIcon = document.createElement('div');
@@ -574,7 +971,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             imageContainer.appendChild(albumArt);
-            if (rec.preview_url) imageContainer.appendChild(overlay);
+            imageContainer.appendChild(overlay); // Always append overlay (handles both Preview and YouTube Fallback)
             imageContainer.appendChild(likeBtn);
 
             // Track Info
@@ -621,15 +1018,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Only trigger if we are currently trying to play this specific track
             if (player.src === url) {
-                const query = encodeURIComponent(`${title} ${artist} audio`);
-                // Use a confirming interaction or just open? User asked for "system", likely auto.
-                // But popups might be blocked. open() works best on click. 
-                // Since this is async error, popup blocker might trigger.
-                // Let's try window.open first, or alert then open.
+                const query = encodeURIComponent(`${title} ${artist}`);
 
-                if (confirm(`Preview failed to load. Search "${title}" on YouTube?`)) {
-                    window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
+                // 1. Open Tab Immediately
+                const newTab = window.open('', '_blank');
+                if (newTab) {
+                    newTab.document.write(`
+                        <html><body style="background:#000;color:#fff;display:flex;justify-content:center;align-items:center;height:100%;font-family:sans-serif;">
+                            <h2>🎬 Audio Unavailable. Finding Video...</h2>
+                        </body></html>
+                    `);
                 }
+
+                // 2. Fetch Video ID
+                fetch(`http://localhost:8000/dig/youtube_video?query=${query}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.videoId && newTab) {
+                            newTab.location.href = `https://www.youtube.com/watch?v=${data.videoId}`;
+                        } else if (newTab) {
+                            newTab.location.href = `https://www.youtube.com/results?search_query=${query}`;
+                        }
+                    })
+                    .catch(() => {
+                        if (newTab) newTab.location.href = `https://www.youtube.com/results?search_query=${query}`;
+                    });
             }
         };
 

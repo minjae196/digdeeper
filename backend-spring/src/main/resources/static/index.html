@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/style.css?v=11">
+    <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 
 <body>
@@ -21,127 +21,231 @@
     <div class="orb orb-2"></div>
 
     <div class="container">
-        <!-- Hero Section -->
-        <header class="hero">
-            <nav style="position: absolute; top: 2rem; right: 2rem;">
-                <button id="myGemsBtn" class="gems-btn">❤️</button>
+        <div id="searchSide" class="search-container-inner">
+            <button type="button" id="backHomeBtn" class="back-home-btn">← Back to Home</button>
+            <!-- Hero Section -->
+            <header class="hero">
+                <nav style="position: absolute; top: 2rem; right: 2rem; display: flex; align-items: center; gap: 1rem;">
+                    <div id="userDisplay"
+                        style="display: flex; align-items: center; gap: 0.5rem; color: #aaa; font-size: 0.9rem;">
+                        <span>👤</span>
+                        <span id="usernameText"></span>
+                        <button id="logoutBtn" class="gems-btn"
+                            style="padding: 0.3rem 0.8rem; font-size: 0.85rem;">Logout</button>
+                    </div>
+                    <button id="myGemsBtn" class="gems-btn">❤️</button>
+                </nav>
+                <h1>Dig Deeper</h1>
+                <p class="subtitle">AI-powered music discovery. Analyze your taste from <strong>Apple Music, Spotify, or
+                        YouTube Music</strong>.</p>
+            </header>
+
+            <!-- Discovery Hub Tabs -->
+            <nav class="discovery-tabs">
+                <button type="button" class="tab-btn active" data-tab="import">🔗 Import Playlist</button>
+                <button type="button" class="tab-btn" data-tab="artist">👨‍🎤 Artist Digging</button>
+                <button type="button" class="tab-btn" data-tab="track">🎵 Track Digging</button>
+                <button type="button" class="tab-btn" data-tab="genre">🌌 Genre Universe</button>
+                <button type="button" class="tab-btn" data-tab="taste">🧠 My Taste</button>
             </nav>
-            <h1>Dig Deeper</h1>
-            <p class="subtitle">AI-powered music discovery. Analyze your taste from <strong>Apple Music, Spotify, or
-                    YouTube Music</strong>.</p>
-        </header>
 
-        <!-- Discovery Hub Tabs -->
-        <nav class="discovery-tabs">
-            <button class="tab-btn active" data-tab="import">🔗 Import Playlist</button>
-            <button class="tab-btn" data-tab="artist">👨‍🎤 Artist Digging</button>
-            <button class="tab-btn" data-tab="track">🎵 Track Digging</button>
-            <button class="tab-btn" data-tab="genre">🌌 Genre Universe</button>
-            <button class="tab-btn" data-tab="taste">🧠 My Taste</button>
-        </nav>
-
-        <!-- Tab Content: Import (Default) -->
-        <section id="tab-import" class="tab-content active">
-            <div class="input-card">
-                <div class="input-group">
-                    <input type="text" id="playlistUrl"
-                        placeholder="Paste Apple Music, Spotify, or YouTube Playlist URL..." autocomplete="off">
-                    <button id="analyzeBtn" class="analyze-btn">Analyze Taste</button>
+            <!-- Tab Content: Import (Default) -->
+            <section id="tab-import" class="tab-content active">
+                <div class="input-card">
+                    <div class="input-group">
+                        <input type="text" id="playlistUrl"
+                            placeholder="Paste Apple Music, Spotify, or YouTube Playlist URL..." autocomplete="off">
+                        <button id="analyzeBtn" class="analyze-btn">Analyze Taste</button>
+                    </div>
+                    <p style="color: #666; font-size: 0.9rem; margin-top: -1rem; margin-left: 0.5rem;">
+                        * Supports public playlists from all major platforms.
+                    </p>
                 </div>
-                <p style="color: #666; font-size: 0.9rem; margin-top: -1rem; margin-left: 0.5rem;">
-                    * Supports public playlists from all major platforms.
-                </p>
-            </div>
-        </section>
+            </section>
 
-        <!-- Tab Content: Artist Mode -->
-        <section id="tab-artist" class="tab-content">
-            <div class="input-card">
-                <input type="text" id="artistInput" placeholder="Enter an artist name..." autocomplete="off">
-                <button id="artistBtn" class="analyze-btn">Dig Artist</button>
-                <button id="artistRefreshBtn" class="refresh-btn" style="display:none;"
-                    title="Refresh Recommendations"></button>
-            </div>
-            <div id="artistResults" class="results-grid" style="display: none;">
-                <!-- Artist Results Injected Here -->
-            </div>
-        </section>
-
-        <!-- Tab Content: Track Mode -->
-        <section id="tab-track" class="tab-content">
-            <div class="input-card">
-                <input type="text" id="trackInput" placeholder="Enter a track name..." autocomplete="off">
-                <input type="text" id="trackArtistInput" placeholder="Enter artist name (optional)..."
-                    autocomplete="off" style="margin-top: 0.5rem;">
-                <div style="display: flex; gap: 0.5rem; width: 100%; margin-top: 1rem;">
-                    <button id="trackBtn" class="analyze-btn" style="flex: 1;">Dig Track</button>
-                    <button id="trackRefreshBtn" class="refresh-btn" style="display:none; width: 40px;"
-                        title="Refresh Recommendations"></button>
+            <!-- Tab Content: Artist Mode -->
+            <section id="tab-artist" class="tab-content">
+                <div class="input-card">
+                    <input type="text" id="artistInput" placeholder="Enter an artist name..." autocomplete="off">
+                    <button id="artistBtn" class="analyze-btn">Dig Artist</button>
+                    <!-- Refresh button moved to results side -->
                 </div>
-            </div>
-            <div id="trackResults" class="rec-grid" style="display: none;">
-                <!-- Track Results -->
-            </div>
-        </section>
+            </section>
 
-        <!-- Tab Content: Genre Mode -->
-        <section id="tab-genre" class="tab-content">
-            <div class="input-card">
-                <input type="text" id="genreInput" placeholder="Enter a genre (e.g. lo-fi, jazz)..." autocomplete="off">
-                <div style="display: flex; gap: 0.5rem; width: 100%; margin-top: 1rem;">
-                    <button id="genreBtn" class="analyze-btn" style="flex: 1;">Explore Universe</button>
-                    <button id="genreRefreshBtn" class="refresh-btn" style="display:none; width: 40px;"
-                        title="Refresh Recommendations"></button>
+            <!-- Tab Content: Track Mode -->
+            <section id="tab-track" class="tab-content">
+                <div class="input-card">
+                    <input type="text" id="trackInput" placeholder="Enter a track name..." autocomplete="off">
+                    <input type="text" id="trackArtistInput" placeholder="Enter artist name (optional)..."
+                        autocomplete="off" style="margin-top: 0.5rem;">
+                    <button id="trackBtn" class="analyze-btn" style="width: 100%; margin-top: 1rem;">Dig Track</button>
+                    <!-- Refresh button moved to results side -->
                 </div>
-            </div>
-            <div id="genreContainer" style="display: none;">
-                <div id="mindMap" class="mind-map"></div>
-                <h3 style="margin-top: 2rem;">Top Tracks for this Galaxy</h3>
-                <div id="genreTracks" class="rec-grid"></div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Tab Content: Taste Mode -->
-        <section id="tab-taste" class="tab-content">
-            <div style="text-align: center; padding: 2rem;">
-                <h2>Your Personalized Digging</h2>
-                <p style="color: #aaa; margin-bottom: 2rem;">Based on your Liked Songs and Import History</p>
-                <button id="digDeepBtn" class="analyze-btn" style="width: auto; padding: 1rem 3rem;">Dig Deeper (Bandit
-                    Recommendation)</button>
-            </div>
-        </section>
+            <!-- Tab Content: Genre Mode -->
+            <section id="tab-genre" class="tab-content">
+                <div class="input-card">
+                    <label for="genreSelector"
+                        style="color: #aaa; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Quick
+                        Select:</label>
+                    <select id="genreSelector" class="genre-selector">
+                        <option value="">-- Choose a Genre --</option>
+                        <option value="rock">Rock</option>
+                        <option value="pop">Pop</option>
+                        <option value="electronic">Electronic</option>
+                        <option value="hip hop">Hip Hop</option>
+                        <option value="jazz">Jazz</option>
+                        <option value="classical">Classical</option>
+                        <option value="metal">Metal</option>
+                        <option value="indie">Indie</option>
+                        <option value="alternative">Alternative</option>
+                        <option value="r&b">R&B</option>
+                        <option value="soul">Soul</option>
+                        <option value="funk">Funk</option>
+                        <option value="disco">Disco</option>
+                        <option value="house">House</option>
+                        <option value="techno">Techno</option>
+                        <option value="trance">Trance</option>
+                        <option value="dubstep">Dubstep</option>
+                        <option value="drum and bass">Drum and Bass</option>
+                        <option value="ambient">Ambient</option>
+                        <option value="experimental">Experimental</option>
+                        <option value="punk">Punk</option>
+                        <option value="emo">Emo</option>
+                        <option value="hardcore">Hardcore</option>
+                        <option value="grunge">Grunge</option>
+                        <option value="folk">Folk</option>
+                        <option value="country">Country</option>
+                        <option value="blues">Blues</option>
+                        <option value="reggae">Reggae</option>
+                        <option value="ska">Ska</option>
+                        <option value="latin">Latin</option>
+                        <option value="salsa">Salsa</option>
+                        <option value="bossa nova">Bossa Nova</option>
+                        <option value="k-pop">K-Pop</option>
+                        <option value="j-pop">J-Pop</option>
+                        <option value="synthwave">Synthwave</option>
+                        <option value="vaporwave">Vaporwave</option>
+                        <option value="lo-fi">Lo-Fi</option>
+                        <option value="chillout">Chillout</option>
+                        <option value="downtempo">Downtempo</option>
+                        <option value="trip hop">Trip Hop</option>
+                        <option value="world">World Music</option>
+                        <option value="gospel">Gospel</option>
+                        <option value="opera">Opera</option>
+                        <option value="shoegaze">Shoegaze</option>
+                        <option value="post-rock">Post-Rock</option>
+                        <option value="math rock">Math Rock</option>
+                        <option value="progressive">Progressive</option>
+                        <option value="psychedelic">Psychedelic</option>
+                        <option value="indie rock">Indie Rock</option>
+                        <option value="indie pop">Indie Pop</option>
+                        <option value="dream pop">Dream Pop</option>
+                        <option value="bedroom pop">Bedroom Pop</option>
+                    </select>
 
-        <!-- Loader -->
-        <div id="loader" class="loader" style="display: none;">
-            <div class="spinner"></div>
-            <p>Digging into the sonic archives...</p>
+                    <label for="genreInput"
+                        style="color: #aaa; font-size: 0.9rem; margin-bottom: 0.5rem; margin-top: 1rem; display: block;">Or
+                        Enter Custom:</label>
+                    <input type="text" id="genreInput" placeholder="Enter a genre (e.g. lo-fi, jazz)..."
+                        autocomplete="off">
+                    <button id="genreBtn" class="analyze-btn" style="width: 100%; margin-top: 1rem;">Explore
+                        Universe</button>
+                    <!-- Refresh button moved to results side -->
+                </div>
+            </section>
+
+            <!-- Tab Content: Taste Mode -->
+            <section id="tab-taste" class="tab-content">
+                <div style="text-align: center; padding: 2rem;">
+                    <h2>Your Personalized Digging</h2>
+                    <p style="color: #aaa; margin-bottom: 2rem;">Based on your Liked Songs and Import History</p>
+                    <button id="digDeepBtn" class="analyze-btn" style="width: auto; padding: 1rem 3rem;">Dig Deeper
+                        (Bandit
+                        Recommendation)</button>
+                </div>
+            </section>
         </div>
 
-        <!-- Main Results Section (Shared/Profile) -->
-        <main id="results" class="results-section">
-            <!-- Profile Analysis -->
-            <section class="profile-card" id="profileSection" style="display:none;">
-                <h2>Your Sonic Profile</h2>
-                <div id="tags" class="tags-container">
-                    <!-- Tags will be injected here -->
-                </div>
-            </section>
+        <div id="resultsSide" class="results-container-inner">
+            <!-- Loader -->
+            <div id="loader" class="loader" style="display: none;">
+                <div class="spinner"></div>
+                <p>Digging into the sonic archives...</p>
+            </div>
 
-            <!-- Recommendations -->
-            <section id="recSection">
+            <!-- Artist Results Wrapper -->
+            <div id="artistResults" style="display: none;">
                 <div class="result-header"
-                    style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
-                    <h2 style="display: flex; align-items: center; gap: 10px;">
-                        ✨ Recommended Gems
-                        <button id="importRefreshBtn" class="refresh-btn" style="display:none;"></button>
+                    style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <h2 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        👨‍🎤 Artist Gems
                     </h2>
+                    <button id="artistRefreshBtn" class="refresh-btn" style="display:none;"
+                        title="Refresh Recommendations"></button>
                 </div>
+                <div id="artistGrid" class="results-grid">
+                    <!-- Artist Results Injected Here -->
+                </div>
+            </div>
 
-                <div id="recGrid" class="rec-grid">
-                    <!-- Recommendations will be injected here -->
+            <!-- Track Results Wrapper -->
+            <div id="trackResults" style="display: none;">
+                <div class="result-header"
+                    style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <h2 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        🎵 Track Gems
+                    </h2>
+                    <button id="trackRefreshBtn" class="refresh-btn" style="display:none;"
+                        title="Refresh Recommendations"></button>
                 </div>
-            </section>
-        </main>
+                <div id="trackGrid" class="rec-grid">
+                    <!-- Track Results -->
+                </div>
+            </div>
+
+            <!-- Genre Container Wrapper -->
+            <div id="genreContainer" style="display: none;">
+                <div id="mindMap" class="mind-map"></div>
+
+                <div class="result-header"
+                    style="margin-top: 2rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <h2 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        🌌 Genre Universe Top Tracks
+                    </h2>
+                    <button id="genreRefreshBtn" class="refresh-btn" style="display:none;"
+                        title="Refresh Recommendations"></button>
+                </div>
+                <div id="genreTracks" class="rec-grid"></div>
+            </div>
+
+            <!-- Main Results Section (Shared/Profile) -->
+            <main id="results" class="results-section">
+                <!-- Profile Analysis -->
+                <section class="profile-card" id="profileSection" style="display:none;">
+                    <h2>Your Sonic Profile</h2>
+                    <div id="tags" class="tags-container">
+                        <!-- Tags will be injected here -->
+                    </div>
+                </section>
+
+                <!-- Recommendations -->
+                <section id="recSection">
+                    <div class="result-header"
+                        style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                        <h2 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                            ✨ Recommended Gems
+                        </h2>
+                        <button id="importRefreshBtn" class="refresh-btn" style="display:none;"></button>
+                    </div>
+
+                    <div id="recGrid" class="rec-grid">
+                        <!-- Recommendations will be injected here -->
+                    </div>
+                </section>
+            </main>
+        </div>
 
         <!-- Gems Modal -->
         <div id="gemsModal" class="modal">
@@ -178,6 +282,8 @@
 
         <!-- Global Sticky Player -->
         <div id="globalPlayer" class="global-player">
+            <button id="movePlayerBtn" class="move-player-btn" title="Dock Side/Bottom">⤢</button>
+            <button id="closePlayerBtn" class="close-player-btn">&times;</button>
             <div class="player-content">
                 <div class="now-playing">
                     <img id="playerArt" src="https://via.placeholder.com/60" alt="" class="player-art">
@@ -186,11 +292,48 @@
                         <p id="playerArtist">To start digging</p>
                     </div>
                 </div>
-                <audio id="audioPlayer" controls controlsList="nodownload noplaybackrate"></audio>
+                <div class="custom-controls">
+                    <button id="btnPlayPause" class="control-btn play-btn">▶</button>
+                    <div class="volume-control">
+                        <span class="vol-icon">🔊</span>
+                        <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.3">
+                    </div>
+                </div>
+                <!-- Native controls removed, driven by JS now -->
+                <audio id="audioPlayer" controlsList="nodownload noplaybackrate"></audio>
             </div>
         </div>
 
-        <script src="js/app.js"></script>
+        <!-- Login/Signup Modal -->
+        <div id="loginModal" class="modal" style="display: none;">
+            <div class="modal-content" style="max-width: 450px;">
+                <div class="modal-header">
+                    <h2 id="loginTitle">Welcome to Music Digging AI! 🎵</h2>
+                </div>
+                <div style="padding: 1.5rem;">
+                    <p style="color: #aaa; margin-bottom: 1rem;" id="loginSubtitle">Login or create an account to get
+                        started:</p>
+
+                    <label
+                        style="color: #aaa; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Username</label>
+                    <input type="text" id="usernameInput" placeholder="Enter your username..."
+                        style="width: 100%; padding: 1rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: #fff; font-size: 1rem; margin-bottom: 1rem;">
+
+                    <label
+                        style="color: #aaa; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Password</label>
+                    <input type="password" id="passwordInput" placeholder="Enter password..."
+                        style="width: 100%; padding: 1rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: #fff; font-size: 1rem; margin-bottom: 1.5rem;">
+
+                    <button id="submitLogin" class="analyze-btn" style="width: 100%; margin-bottom: 0.5rem;">Login /
+                        Sign Up 🚀</button>
+                    <p style="color: #666; font-size: 0.85rem; text-align: center; margin-top: 0.5rem;">
+                        First time? We'll create an account for you!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <script src="js/app.js?v=25"></script>
 </body>
 
 </html>

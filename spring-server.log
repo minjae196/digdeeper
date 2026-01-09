@@ -1,7 +1,7 @@
 > Task :compileJava UP-TO-DATE
-> Task :processResources
-> Task :classes
-> Task :resolveMainClassName
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :resolveMainClassName UP-TO-DATE
 
 > Task :bootRun
 
@@ -14,24 +14,24 @@
 
  :: Spring Boot ::                (v3.4.1)
 
-2026-01-08T22:56:24.680+09:00  INFO 99736 --- [backend-spring] [           main] com.minjae.project.BackendApplication    : Starting BackendApplication using Java 17.0.17 with PID 99736 (/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-spring/build/classes/java/main started by gimminjae in /Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-spring)
-2026-01-08T22:56:24.686+09:00  INFO 99736 --- [backend-spring] [           main] com.minjae.project.BackendApplication    : No active profile set, falling back to 1 default profile: "default"
-2026-01-08T22:56:27.768+09:00  INFO 99736 --- [backend-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-01-08T22:56:28.577+09:00  INFO 99736 --- [backend-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 756 ms. Found 2 JPA repository interfaces.
-2026-01-08T22:56:32.767+09:00  INFO 99736 --- [backend-spring] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
-2026-01-08T22:56:32.810+09:00  INFO 99736 --- [backend-spring] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-01-08T22:56:32.811+09:00  INFO 99736 --- [backend-spring] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.34]
-2026-01-08T22:56:33.247+09:00  INFO 99736 --- [backend-spring] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
-2026-01-08T22:56:33.253+09:00  INFO 99736 --- [backend-spring] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 8448 ms
-2026-01-08T22:56:33.934+09:00  INFO 99736 --- [backend-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-01-08T22:56:34.450+09:00  INFO 99736 --- [backend-spring] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:testdb user=SA
-2026-01-08T22:56:34.464+09:00  INFO 99736 --- [backend-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-01-08T22:56:34.642+09:00  INFO 99736 --- [backend-spring] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-01-08T22:56:34.745+09:00  INFO 99736 --- [backend-spring] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.4.Final
-2026-01-08T22:56:34.791+09:00  INFO 99736 --- [backend-spring] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2026-01-08T22:56:35.360+09:00  INFO 99736 --- [backend-spring] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-01-08T22:56:35.576+09:00  WARN 99736 --- [backend-spring] [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
-2026-01-08T22:56:35.628+09:00  INFO 99736 --- [backend-spring] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+2026-01-10T00:00:16.378+09:00  INFO 10373 --- [backend-spring] [           main] com.minjae.project.BackendApplication    : Starting BackendApplication using Java 17.0.17 with PID 10373 (/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-spring/build/classes/java/main started by gimminjae in /Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-spring)
+2026-01-10T00:00:16.380+09:00  INFO 10373 --- [backend-spring] [           main] com.minjae.project.BackendApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-01-10T00:00:16.833+09:00  INFO 10373 --- [backend-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-01-10T00:00:16.951+09:00  INFO 10373 --- [backend-spring] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 110 ms. Found 2 JPA repository interfaces.
+2026-01-10T00:00:17.263+09:00  INFO 10373 --- [backend-spring] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-01-10T00:00:17.273+09:00  INFO 10373 --- [backend-spring] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-01-10T00:00:17.273+09:00  INFO 10373 --- [backend-spring] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.34]
+2026-01-10T00:00:17.328+09:00  INFO 10373 --- [backend-spring] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-01-10T00:00:17.329+09:00  INFO 10373 --- [backend-spring] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 916 ms
+2026-01-10T00:00:17.405+09:00  INFO 10373 --- [backend-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-01-10T00:00:17.519+09:00  INFO 10373 --- [backend-spring] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:testdb user=SA
+2026-01-10T00:00:17.520+09:00  INFO 10373 --- [backend-spring] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-01-10T00:00:17.555+09:00  INFO 10373 --- [backend-spring] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-01-10T00:00:17.594+09:00  INFO 10373 --- [backend-spring] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.4.Final
+2026-01-10T00:00:17.615+09:00  INFO 10373 --- [backend-spring] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-01-10T00:00:17.800+09:00  INFO 10373 --- [backend-spring] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-01-10T00:00:17.844+09:00  WARN 10373 --- [backend-spring] [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-01-10T00:00:17.856+09:00  INFO 10373 --- [backend-spring] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
 	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
 	Database driver: undefined/unknown
 	Database version: 2.3.232
@@ -39,14 +39,17 @@
 	Isolation level: undefined/unknown
 	Minimum pool size: undefined/unknown
 	Maximum pool size: undefined/unknown
-2026-01-08T22:56:36.448+09:00  INFO 99736 --- [backend-spring] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-01-08T22:56:36.476+09:00  INFO 99736 --- [backend-spring] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-01-08T22:56:36.798+09:00  WARN 99736 --- [backend-spring] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2026-01-08T22:56:36.817+09:00  INFO 99736 --- [backend-spring] [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
-2026-01-08T22:56:36.946+09:00  INFO 99736 --- [backend-spring] [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:testdb'
-2026-01-08T22:56:37.146+09:00 ERROR 99736 --- [backend-spring] [           main] i.n.r.d.DnsServerAddressStreamProviders  : Unable to load io.netty.resolver.dns.macos.MacOSDnsServerAddressStreamProvider, fallback to system defaults. This may result in incorrect DNS resolutions on MacOS. Check whether you have a dependency on 'io.netty:netty-resolver-dns-native-macos'. Use DEBUG level to see the full stack: java.lang.UnsatisfiedLinkError: failed to load the required native library
-2026-01-08T22:56:37.167+09:00  INFO 99736 --- [backend-spring] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
-2026-01-08T22:56:37.174+09:00  INFO 99736 --- [backend-spring] [           main] com.minjae.project.BackendApplication    : Started BackendApplication in 15.023 seconds (process running for 17.624)
-2026-01-08T22:56:37.796+09:00  INFO 99736 --- [backend-spring] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-01-08T22:56:37.796+09:00  INFO 99736 --- [backend-spring] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-01-08T22:56:37.797+09:00  INFO 99736 --- [backend-spring] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-01-10T00:00:18.379+09:00  INFO 10373 --- [backend-spring] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-01-10T00:00:18.414+09:00  INFO 10373 --- [backend-spring] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-01-10T00:00:18.755+09:00  WARN 10373 --- [backend-spring] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-01-10T00:00:18.768+09:00  INFO 10373 --- [backend-spring] [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-01-10T00:00:18.888+09:00  INFO 10373 --- [backend-spring] [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:testdb'
+2026-01-10T00:00:19.041+09:00 ERROR 10373 --- [backend-spring] [           main] i.n.r.d.DnsServerAddressStreamProviders  : Unable to load io.netty.resolver.dns.macos.MacOSDnsServerAddressStreamProvider, fallback to system defaults. This may result in incorrect DNS resolutions on MacOS. Check whether you have a dependency on 'io.netty:netty-resolver-dns-native-macos'. Use DEBUG level to see the full stack: java.lang.UnsatisfiedLinkError: failed to load the required native library
+2026-01-10T00:00:19.060+09:00  INFO 10373 --- [backend-spring] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-01-10T00:00:19.067+09:00  INFO 10373 --- [backend-spring] [           main] com.minjae.project.BackendApplication    : Started BackendApplication in 2.992 seconds (process running for 3.344)
+2026-01-10T00:00:28.635+09:00  INFO 10373 --- [backend-spring] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-01-10T00:00:28.638+09:00  INFO 10373 --- [backend-spring] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-01-10T00:00:28.641+09:00  INFO 10373 --- [backend-spring] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+Error sending feedback to ML Server: 500 Internal Server Error from POST http://localhost:8000/feedback
+Error sending feedback to ML Server: java.util.concurrent.TimeoutException: Did not observe any item or terminal signal within 5000ms in 'flatMap' (and no fallback has been configured)
+Error sending feedback to ML Server: java.util.concurrent.TimeoutException: Did not observe any item or terminal signal within 5000ms in 'flatMap' (and no fallback has been configured)

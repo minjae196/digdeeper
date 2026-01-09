@@ -92,7 +92,8 @@ class LastFMClient:
     def get_similar_tags(self, tag):
         # Primary: Try tag.getSimilar
         try:
-            result = self._make_request("tag.getSimilar", {"tag": tag})
+            # Request 18 similar tags (User requested ~7 more than the previous ~8-10)
+            result = self._make_request("tag.getSimilar", {"tag": tag, "limit": 18})
             tags = result.get("similartags", {}).get("tag", [])
             if tags:
                  return [t["name"] for t in tags]
@@ -102,8 +103,6 @@ class LastFMClient:
         # Fallback: Get top artists for tag, then their tags
         try:
             print(f"Fallback: Fetching related tags for {tag} via artists...")
-            top_artists = self.get_top_tracks_by_tag(tag, limit=3) # actually top tracks but let's see
-            # wait, get_top_tracks_by_tag returns tracks.
             # Let's use tag.getTopArtists
             result = self._make_request("tag.getTopArtists", {"tag": tag, "limit": 3})
             artists = result.get("topartists", {}).get("artist", [])
@@ -115,7 +114,7 @@ class LastFMClient:
                     if t.lower() != tag.lower():
                         related_tags.add(t)
             
-            return list(related_tags)[:10]
+            return list(related_tags)[:18]
         except Exception as e:
             print(f"Error in similar tags fallback: {e}")
             return []

@@ -2,9 +2,14 @@ from bandit.base import Bandit
 import random
 
 class ThompsonSampling(Bandit):
-    def __init__(self, state_file="bandit_state.json"):
+    def __init__(self, state_file="bandit_state.json", user=None):
         self.rewards = {}
-        self.state_file = state_file
+        # If user is provided, create user-specific state file
+        if user:
+            base_name = state_file.replace('.json', '')
+            self.state_file = f"{base_name}_{user}.json"
+        else:
+            self.state_file = state_file
         self.load_state()
 
     def update(self, item_id, reward):
