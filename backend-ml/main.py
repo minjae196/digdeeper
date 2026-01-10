@@ -262,49 +262,67 @@ class DigRequest(BaseModel):
     exclude_tracks: list[str] = []
 
 @app.post("/dig/artist/recommend")
-async def dig_artist(request: DigRequest):
-    artist = request.query
-    exclude = set(t.lower() for t in request.exclude_tracks)
+async def dig_artist(request: DigRequest, user: str = "default"):
+    print(f"[ML-Server] [User: {user}] Digging artist: {request.query}")
+    try:
+        # Get user-specific recommender instance
+        instances = get_user_instance(user)
+        user_recommender = instances["recommender"]
+        
+        artist = request.query
+        exclude = set(t.lower() for t in request.exclude_tracks)
 
-    # Delegate to Recommender for Bandit + Random Sampling
-    token = spotify_auth_manager.get_client_credentials_token()
-    
-    # Use the new centralized logic
-    final_recs = recommender.recommend_artist_focus(artist, limit=15, exclude_ids=list(exclude))
-    
-    # Enrichment (handle case where Spotify is unavailable)
-    if token:
-        enriched_tracks = enrich_tracks_with_spotify(final_recs, token)
-    else:
-        print("⚠️ Spotify unavailable, using iTunes only for enrichment")
-        enriched_tracks = enrich_tracks_with_spotify(final_recs, None)
-    
-    return {
-        "similar_artists": [], 
-        "tracks": enriched_tracks
-    }
+        # Delegate to Recommender for Bandit + Random Sampling
+        token = spotify_auth_manager.get_client_credentials_token()
+        
+        # Use the new centralized logic
+        final_recs = user_recommender.recommend_artist_focus(artist, limit=15, exclude_ids=list(exclude))
+        
+        # Enrichment (handle case where Spotify is unavailable)
+        if token:
+            enriched_tracks = enrich_tracks_with_spotify(final_recs, token)
+        else:
+            print("⚠️ Spotify unavailable, using iTunes only for enrichment")
+            enriched_tracks = enrich_tracks_with_spotify(final_recs, None)
+        
+        return {
+            "similar_artists": [], 
+            "tracks": enriched_tracks
+        }
+    except Exception as e:
+        print(f"Error in dig/artist/recommend: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/dig/track/search")
 async def search_track(q: str, artist: str = None):
     return lastfm_client.search_track(q, artist=artist)
 
 @app.post("/dig/track/recommend")
-async def dig_track(request: DigRequest):
-    track = request.query
-    artist = request.artist
-    exclude = set(t.lower() for t in request.exclude_tracks)
+async def dig_track(request: DigRequest, user: str = "default"):
+    print(f"[ML-Server] [User: {user}] Digging track: {request.query} by {request.artist}")
+    try:
+        # Get user-specific recommender instance
+        instances = get_user_instance(user)
+        user_recommender = instances["recommender"]
+        
+        track = request.query
+        artist = request.artist
+        exclude = set(t.lower() for t in request.exclude_tracks)
 
-    # Delegate to Recommender
-    token = spotify_auth_manager.get_client_credentials_token()
-    
-    recs = recommender.recommend_track_focus(track, artist, limit=15, exclude_ids=list(exclude))
-    
-    # Handle case where Spotify is unavailable
-    if token:
-        return enrich_tracks_with_spotify(recs, token)
-    else:
-        print("⚠️ Spotify unavailable, using iTunes only for enrichment")
-        return enrich_tracks_with_spotify(recs, None)
+        # Delegate to Recommender
+        token = spotify_auth_manager.get_client_credentials_token()
+        
+        recs = user_recommender.recommend_track_focus(track, artist, limit=15, exclude_ids=list(exclude))
+        
+        # Handle case where Spotify is unavailable
+        if token:
+            return enrich_tracks_with_spotify(recs, token)
+        else:
+            print("⚠️ Spotify unavailable, using iTunes only for enrichment")
+            return enrich_tracks_with_spotify(recs, None)
+    except Exception as e:
+        print(f"Error in dig/track/recommend: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/dig/genre/map")
 def get_genre_map(genre: str, user: str = "default"):
