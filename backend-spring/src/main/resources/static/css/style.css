@@ -1231,7 +1231,7 @@ audio {
     }
 
     body.mode-results .search-container-inner {
-        width: 100%;
+        width: 100% !;
         max-width: 100%;
         min-width: 100%;
         position: relative;
@@ -1243,19 +1243,47 @@ audio {
 
     /* Hero adjustments */
     .hero {
-        padding: 2rem 0.5rem;
+        padding: 1rem 0.5rem;
+        position: relative;
+    }
+
+    /* Fix navigation overlap - move to top */
+    .hero nav {
+        position: static !important;
+        margin-bottom: 1.5rem;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    #userDisplay {
+        flex-direction: row;
+        justify-content: center;
+        font-size: 0.8rem !important;
+    }
+
+    #logoutBtn,
+    #myGemsBtn {
+        padding: 0.4rem 0.8rem !important;
+        font-size: 0.8rem !important;
     }
 
     h1 {
-        font-size: 2.5rem;
+        font-size: 2.2rem;
     }
 
     .subtitle {
-        font-size: 1rem;
+        font-size: 0.95rem;
+        padding: 0 0.5rem;
     }
 
     body.mode-results h1 {
-        font-size: 1.8rem;
+        font-size: 1.6rem;
+    }
+
+    body.mode-results .subtitle {
+        display: none;
     }
 
     /* Input cards */
@@ -1290,6 +1318,18 @@ audio {
         flex-wrap: nowrap;
         gap: 0.5rem;
         padding-bottom: 0.5rem;
+        /* Smooth scrolling */
+        scroll-behavior: smooth;
+        /* Hide scrollbar but keep functionality */
+        scrollbar-width: none;
+        /* Firefox */
+        -ms-overflow-style: none;
+        /* IE/Edge */
+    }
+
+    .discovery-tabs::-webkit-scrollbar {
+        display: none;
+        /* Chrome/Safari */
     }
 
     body.mode-results .discovery-tabs {
@@ -1302,6 +1342,7 @@ audio {
         font-size: 0.85rem;
         padding: 0.625rem 1rem;
         white-space: nowrap;
+        min-width: fit-content;
     }
 
     body.mode-results .tab-btn {
@@ -1422,17 +1463,24 @@ audio {
 
 /* Small Mobile (≤ 480px) */
 @media (max-width: 480px) {
+
+    /* Ensure navigation stays fixed on small screens too */
+    .hero nav {
+        position: static !important;
+        margin-bottom: 1rem;
+    }
+
     h1 {
-        font-size: 2rem;
+        font-size: 1.8rem;
         letter-spacing: -0.01em;
     }
 
     body.mode-results h1 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
     }
 
     .hero {
-        padding: 1.5rem 0.5rem;
+        padding: 0.875rem 0.5rem;
     }
 
     .subtitle {
