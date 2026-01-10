@@ -436,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Use currentUser for multi-user support
                 const userParam = currentUser ? `?user=${encodeURIComponent(currentUser)}` : '';
-                const res = await fetch(`http://localhost:8000/analyze-and-recommend${userParam}`, {
+                const res = await fetch(`${API_BASE}/analyze-and-recommend${userParam}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -550,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const knownTracks = await getKnownTracks();
 
-            const res = await fetch(`http://localhost:8000/dig/artist/recommend`, {
+            const res = await fetch(`${API_BASE}/dig/artist/recommend`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -610,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Search Track with Artist context
-            let searchUrl = `http://localhost:8000/dig/track/search?q=${encodeURIComponent(query)}`;
+            let searchUrl = `${API_BASE}/dig/track/search?q=${encodeURIComponent(query)}`;
             if (artist) {
                 searchUrl += `&artist=${encodeURIComponent(artist)}`;
             }
@@ -629,7 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const knownTracks = await getKnownTracks();
 
             // Dig Recommendations
-            const recRes = await fetch(`http://localhost:8000/dig/track/recommend`, {
+            const recRes = await fetch(`${API_BASE}/dig/track/recommend`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -699,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let mapData = null;
             if (!reset) {
                 const userParam = currentUser ? `&user=${encodeURIComponent(currentUser)}` : '';
-                const mapRes = await fetch(`http://localhost:8000/dig/genre/map?genre=${encodeURIComponent(genre)}${userParam}`);
+                const mapRes = await fetch(`${API_BASE}/dig/genre/map?genre=${encodeURIComponent(genre)}${userParam}`);
                 if (mapRes.ok) {
                     mapData = await mapRes.json();
                 }
@@ -708,7 +708,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // 2. Get Top Tracks
             const knownTracks = await getKnownTracks();
             const userParam = currentUser ? `?user=${encodeURIComponent(currentUser)}` : '';
-            const trackRes = await fetch(`http://localhost:8000/dig/genre/tracks${userParam}`, {
+            const trackRes = await fetch(`${API_BASE}/dig/genre/tracks${userParam}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -932,7 +932,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 overlay.onclick = () => {
                     const query = encodeURIComponent(`${rec.name} ${rec.artist}`);
                     // Fetch top video ID from backend for direct playback
-                    fetch(`http://localhost:8000/dig/youtube_video?query=${query}`)
+                    fetch(`${API_BASE}/dig/youtube_video?query=${query}`)
                         .then(res => res.json())
                         .then(data => {
                             if (data.videoId) {
@@ -1031,7 +1031,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 // 2. Fetch Video ID
-                fetch(`http://localhost:8000/dig/youtube_video?query=${query}`)
+                fetch(`${API_BASE}/dig/youtube_video?query=${query}`)
                     .then(res => res.json())
                     .then(data => {
                         if (data.videoId && newTab) {

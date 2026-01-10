@@ -44,4 +44,42 @@ public class PlaylistController {
     public java.util.List<Dto.LikedTrackResponse> getLikedTracks() {
         return recommendationService.getLikedTracks();
     }
+
+    // Dig Operation Proxy Endpoints
+    @PostMapping("/dig/artist/recommend")
+    public Dto.DigResponse digArtistRecommend(@RequestBody Dto.DigArtistRequest request) {
+        return playlistService.digArtistRecommend(request);
+    }
+
+    @GetMapping("/dig/track/search")
+    public Object digTrackSearch(@RequestParam String q, @RequestParam(required = false) String artist) {
+        return playlistService.digTrackSearch(q, artist);
+    }
+
+    @PostMapping("/dig/track/recommend")
+    public Object digTrackRecommend(@RequestBody Dto.DigTrackRecommendRequest request) {
+        return playlistService.digTrackRecommend(request);
+    }
+
+    @GetMapping("/dig/genre/map")
+    public Dto.GenreMapResponse digGenreMap(@RequestParam String genre, @RequestParam(required = false) String user) {
+        return playlistService.digGenreMap(genre, user);
+    }
+
+    @PostMapping("/dig/genre/tracks")
+    public Object digGenreTracks(@RequestBody Dto.DigGenreTracksRequest request,
+            @RequestParam(required = false) String user) {
+        return playlistService.digGenreTracks(request, user);
+    }
+
+    @GetMapping("/dig/youtube_video")
+    public Dto.YouTubeVideoResponse digYouTubeVideo(@RequestParam String query) {
+        return playlistService.digYouTubeVideo(query);
+    }
+
+    @PostMapping("/analyze-and-recommend")
+    public Dto.AnalyzeResponse analyzeAndRecommendWithExclusions(@RequestBody Dto.AnalyzeAndRecommendRequest request,
+            @RequestParam(required = false) String user) {
+        return playlistService.analyzeAndRecommendWithExclusions(request, user);
+    }
 }

@@ -63,4 +63,87 @@ public class PlaylistService {
                 .bodyToMono(Void.class)
                 .block();
     }
+
+    public Dto.DigResponse digArtistRecommend(Dto.DigArtistRequest request) {
+        return webClient.post()
+                .uri("/dig/artist/recommend")
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(Dto.DigResponse.class)
+                .timeout(java.time.Duration.ofSeconds(30))
+                .block();
+    }
+
+    public Object digTrackSearch(String query, String artist) {
+        String uri = "/dig/track/search?q=" + query;
+        if (artist != null && !artist.isEmpty()) {
+            uri += "&artist=" + artist;
+        }
+        return webClient.get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(Object.class)
+                .timeout(java.time.Duration.ofSeconds(15))
+                .block();
+    }
+
+    public Object digTrackRecommend(Dto.DigTrackRecommendRequest request) {
+        return webClient.post()
+                .uri("/dig/track/recommend")
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(Object.class)
+                .timeout(java.time.Duration.ofSeconds(30))
+                .block();
+    }
+
+    public Dto.GenreMapResponse digGenreMap(String genre, String user) {
+        String uri = "/dig/genre/map?genre=" + genre;
+        if (user != null && !user.isEmpty()) {
+            uri += "&user=" + user;
+        }
+        return webClient.get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(Dto.GenreMapResponse.class)
+                .timeout(java.time.Duration.ofSeconds(15))
+                .block();
+    }
+
+    public Object digGenreTracks(Dto.DigGenreTracksRequest request, String user) {
+        String uri = "/dig/genre/tracks";
+        if (user != null && !user.isEmpty()) {
+            uri += "?user=" + user;
+        }
+        return webClient.post()
+                .uri(uri)
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(Object.class)
+                .timeout(java.time.Duration.ofSeconds(30))
+                .block();
+    }
+
+    public Dto.YouTubeVideoResponse digYouTubeVideo(String query) {
+        return webClient.get()
+                .uri("/dig/youtube_video?query=" + query)
+                .retrieve()
+                .bodyToMono(Dto.YouTubeVideoResponse.class)
+                .timeout(java.time.Duration.ofSeconds(10))
+                .block();
+    }
+
+    public Dto.AnalyzeResponse analyzeAndRecommendWithExclusions(Dto.AnalyzeAndRecommendRequest request, String user) {
+        String uri = "/analyze-and-recommend";
+        if (user != null && !user.isEmpty()) {
+            uri += "?user=" + user;
+        }
+        return webClient.post()
+                .uri(uri)
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(Dto.AnalyzeResponse.class)
+                .timeout(java.time.Duration.ofSeconds(30))
+                .block();
+    }
 }

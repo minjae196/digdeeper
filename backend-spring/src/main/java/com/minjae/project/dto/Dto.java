@@ -94,4 +94,64 @@ public class Dto {
         private String albumCoverUrl;
         private Double rating;
     }
+
+    // Dig Operation DTOs
+    @Data
+    @NoArgsConstructor
+    public static class DigArtistRequest {
+        private String query;
+        @JsonProperty("exclude_tracks")
+        private List<String> excludeTracks;
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class DigTrackSearchRequest {
+        private String q;
+        private String artist;
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class DigTrackRecommendRequest {
+        private String query;
+        private String artist;
+        @JsonProperty("exclude_tracks")
+        private List<String> excludeTracks;
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class DigGenreTracksRequest {
+        private String query;
+        @JsonProperty("exclude_tracks")
+        private List<String> excludeTracks;
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class DigResponse {
+        private List<RecommendationResponse> tracks;
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class GenreMapResponse {
+        private String center;
+        private List<String> related;
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class YouTubeVideoResponse {
+        private String videoId;
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class AnalyzeAndRecommendRequest {
+        private List<TrackDto> tracks;
+        @JsonProperty("exclude_ids")
+        private List<String> excludeIds;
+    }
 }

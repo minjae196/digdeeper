@@ -601,3 +601,314 @@ INFO:     127.0.0.1:49983 - "GET /dig/genre/map?genre=anime&user=%EA%B9%80%EB%AF
    -> Candidate: 'Just For You' by 'ROUND TABLE featuring Nino' | T_Sim: 0.11, A_Sim: 1.00
    => MATCH FOUND! Score: 1.00
 INFO:     127.0.0.1:49983 - "POST /dig/genre/tracks?user=%EA%B9%80%EB%AF%BC%EC%9E%AC HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'config.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [10445]
+INFO:     Started server process [12787]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+[ML-Server] [User: 김민재] Fetching genre map for: electronic
+Fallback: Fetching related tags for electronic via artists...
+INFO:     127.0.0.1:51860 - "GET /dig/genre/map?genre=electronic&user=%EA%B9%80%EB%AF%BC%EC%9E%AC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51860 - "OPTIONS /dig/genre/tracks?user=%EA%B9%80%EB%AF%BC%EC%9E%AC HTTP/1.1" 200 OK
+[ML-Server] [User: 김민재] Getting top tracks for genre: electronic
+[Multi-User] Creating new instance for user: 김민재
+[Digging] Enriching 15 tracks with Spotify metadata...
+[Preview Search] Target: 'Titanium (feat. Sia)' by 'David Guetta'
+   -> Candidate: 'Titanium (feat. Sia) [David Guetta & MORTEN Future Rave Remix]' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia) [David Guetta & MORTEN Future Rave Extended Mix]' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia)' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia)' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia)' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia) [David Guetta & MORTEN Future Rave Mix] [Edit] [Mixed]' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia) [David Guetta & MORTEN Remix] [Mixed]' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia) [David Guetta & MORTEN Future Rave Remix] [Mixed]' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia) [David Guetta & MORTEN Future Rave Mix] [Mixed]' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia) [David Guetta & MORTEN Future Rave Extended Mix] [Mixed]' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Titanium (feat. Sia)' by 'David Guetta' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Crimewave' by 'Crystal Castles'
+   -> Candidate: 'Crimewave' by 'Crystal Castles' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Crimewave (Mixed)' by 'Crystal Castles' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Crimewave (David Wolf Edit) [Crystal Castles Vs.]' by 'HEALTH' | T_Sim: 1.00, A_Sim: 0.29
+   -> Candidate: 'Crimewave (Crystal Castles VS Health)' by 'Crystal Castles' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Crimewave (Crystal Castle) [feat. DHA369] [Remix]' by 'Dvrmv' | T_Sim: 1.00, A_Sim: 0.10
+   -> Candidate: 'Crimewave' by 'Mega Drive' | T_Sim: 1.00, A_Sim: 0.16
+   -> Candidate: 'Crimewave' by 'HEALTH' | T_Sim: 1.00, A_Sim: 0.29
+   -> Candidate: 'CRIMEWAVE (Slowed & Reverb)' by 'ROMANTICA' | T_Sim: 1.00, A_Sim: 0.33
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'End of Line' by 'Daft Punk'
+   -> Candidate: 'End of Line' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'End of Line (feat. TRS-80)' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'End of Line (Remixed by Photek)' by 'Photek & Daft Punk' | T_Sim: 1.00, A_Sim: 0.69
+   -> Candidate: 'End of Line - Slowed + Reverb' by 'Slo, Twilight & Tazzy' | T_Sim: 0.58, A_Sim: 0.14
+   -> Candidate: 'End of Line (Remixed by Boys Noize)' by 'Daft Punk & Boys Noize' | T_Sim: 1.00, A_Sim: 0.60
+   -> Candidate: 'End of Line' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Around the World' by 'Daft Punk' | T_Sim: 0.37, A_Sim: 1.00
+   -> Candidate: 'Starboy (feat. Daft Punk)' by 'The Weeknd' | T_Sim: 0.11, A_Sim: 0.11
+   -> Candidate: 'Get Lucky' by 'Daft Punk, Pharrell Williams & Nile Rodgers' | T_Sim: 0.30, A_Sim: 0.36
+   -> Candidate: 'Harder Better Faster Stronger' by 'Daft Punk' | T_Sim: 0.15, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Idioteque' by 'Radiohead'
+   -> Candidate: 'Idioteque' by 'Radiohead' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Idioteque (Mixed)' by 'Radiohead' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Idioteque (Live in Oxford)' by 'Radiohead' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Idioteque' by 'Radiohead' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Idioteque (Mixed)' by 'Radiohead' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Idioteque (Mixed)' by 'Radiohead' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Idioteque (Mixed)' by 'Radiohead' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Idioteque' by 'Amanda Palmer' | T_Sim: 1.00, A_Sim: 0.09
+   -> Candidate: 'Idioteque' by 'Twinkle Twinkle Little Rock Star' | T_Sim: 1.00, A_Sim: 0.10
+   -> Candidate: 'Idioteque' by 'Vitamin String Quartet' | T_Sim: 1.00, A_Sim: 0.19
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'O Green World' by 'Gorillaz'
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'Gorillaz' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'O Green World' by 'White Knight Instrumental' | T_Sim: 1.00, A_Sim: 0.18
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit'
+   -> Candidate: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne) [The Magician Remix]' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne) [Affelaye Remix]' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne) [All About She Remix]' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Rather Be (feat. Jess Glynne)' by 'Clean Bandit' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'La La La' by 'Naughty Boy'
+   -> Candidate: 'La La La (feat. Sam Smith)' by 'Naughty Boy' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'La La La (Brazil 2014) [feat. Carlinhos Brown]' by 'Shakira' | T_Sim: 1.00, A_Sim: 0.11
+   -> Candidate: 'La, La, La (feat. lyaz)' by 'Auburn' | T_Sim: 1.00, A_Sim: 0.35
+   -> Candidate: 'La La La (Sped Up Version)' by 'Naughty Boy & Sam Smith' | T_Sim: 1.00, A_Sim: 0.67
+   -> Candidate: 'La La La' by 'Shakira' | T_Sim: 1.00, A_Sim: 0.11
+   -> Candidate: 'La La La' by 'LMFAO' | T_Sim: 1.00, A_Sim: 0.25
+   -> Candidate: 'La La La (feat. Sam Smith) [Kaos Remix]' by 'Naughty Boy' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'La La La (Slowed Down Version)' by 'Naughty Boy & Sam Smith' | T_Sim: 1.00, A_Sim: 0.67
+   -> Candidate: 'La La La (feat. Sam Smith) [DEVolution Remix]' by 'Naughty Boy' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'La La La (Live)' by 'Naughty Boy & Sam Smith' | T_Sim: 1.00, A_Sim: 0.67
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'How Deep Is Your Love' by 'Calvin Harris'
+   -> Candidate: 'How Deep Is Your Love' by 'Calvin Harris, Disciples' | T_Sim: 1.00, A_Sim: 0.72
+   -> Candidate: 'How Deep Is Your Love (Chris Lake Remix)' by 'Calvin Harris & Disciples' | T_Sim: 1.00, A_Sim: 0.70
+   -> Candidate: 'How Deep Is Your Love (Mixed)' by 'Disciples & Calvin Harris' | T_Sim: 1.00, A_Sim: 0.70
+   -> Candidate: 'How Deep Is Your Love (Calvin Harris & R3hab Remix)' by 'Calvin Harris & Disciples' | T_Sim: 1.00, A_Sim: 0.70
+   -> Candidate: 'How Deep Is Your Love' by 'Calvin Harris & Disciples' | T_Sim: 1.00, A_Sim: 0.70
+   -> Candidate: 'How Deep Is Your Love' by 'Calvin Harris & Disciples' | T_Sim: 1.00, A_Sim: 0.70
+   -> Candidate: 'How Deep Is Your Love' by 'Calvin Harris & Disciples' | T_Sim: 1.00, A_Sim: 0.70
+   -> Candidate: 'How Deep Is Your Love' by 'Calvin Harris & Disciples' | T_Sim: 1.00, A_Sim: 0.70
+   -> Candidate: 'How Deep Is Your Love (Disciples & Unorthodox Remix)' by 'Calvin Harris & Disciples' | T_Sim: 1.00, A_Sim: 0.70
+   -> Candidate: 'How Deep Is Your Love (Remix) / Bassride / Renegade Master (Mixed)' by 'Calvin Harris, Disciples, AFROJACK & Wild Child' | T_Sim: 0.60, A_Sim: 0.46
+   -> Candidate: 'How Deep Is Your Love' by 'Calvin Harris & Disciples' | T_Sim: 1.00, A_Sim: 0.70
+   => MATCH FOUND! Score: 0.86
+[Preview Search] Target: 'Courtship Dating' by 'Crystal Castles'
+   -> Candidate: 'Courtship Dating' by 'Crystal Castles' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Robot Rock' by 'Daft Punk'
+   -> Candidate: 'Robot Rock' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Robot Rock / Oh Yeah (Live)' by 'Daft Punk' | T_Sim: 0.69, A_Sim: 1.00
+   -> Candidate: 'Robot Rock' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Robot Rock (Daft Punk Maximum Overdrive Mix)' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Robot Rock (Soulwax Remix)' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Robot Rock (Soulwax Remix)' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Robot Rock' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'One More Time' by 'Daft Punk' | T_Sim: 0.17, A_Sim: 1.00
+   -> Candidate: 'Around the World' by 'Daft Punk' | T_Sim: 0.31, A_Sim: 1.00
+   -> Candidate: 'Robot Rock' by 'Rockabye Baby!' | T_Sim: 1.00, A_Sim: 0.18
+   -> Candidate: 'Robot Rock' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Pulsewidth' by 'Aphex Twin'
+   -> Candidate: 'Pulsewidth' by 'Aphex Twin' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Praise You' by 'Fatboy Slim'
+   -> Candidate: 'Praise You' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You (Purple Disco Machine Remix) [Mixed]' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You (Fedde Le Grand Remix) [Mixed]' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You (Mixed)' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You (Purple Disco Machine Remix) [Mixed]' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You (Mixed)' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You (Mixed)' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You (Purple Disco Machine Remix) [Mixed]' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You (Remix) [Mixed]' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Praise You' by 'Fatboy Slim' | T_Sim: 1.00, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Bang Bang Bang Bang' by 'Sohodolls'
+   -> Candidate: 'Bang Bang Bang Bang' by 'Sohodolls' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bang Bang Bang Bang - Remastered 2021' by 'Sohodolls' | T_Sim: 0.69, A_Sim: 1.00
+   -> Candidate: 'Bang Bang Bang Bang (Slowed Down)' by 'Sohodolls' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bang Bang Bang Bang (Sped Up)' by 'Sohodolls' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bang Bang Bang Bang' by 'Sohodolls' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Bang Bang' by 'Dispatch' | T_Sim: 0.64, A_Sim: 0.24
+   -> Candidate: 'Bang Bang (Bonus Track)' by 'Jessie J, Ariana Grande & Nicki Minaj' | T_Sim: 0.64, A_Sim: 0.09
+   -> Candidate: 'BANG BANG BANG' by 'BIGBANG' | T_Sim: 0.85, A_Sim: 0.00
+   -> Candidate: 'Bang Bang (feat. Adam Levine)' by 'K'naan' | T_Sim: 0.64, A_Sim: 0.00
+   -> Candidate: 'Bang Bang' by 'Green Day' | T_Sim: 0.64, A_Sim: 0.11
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Digital Love' by 'Daft Punk'
+   -> Candidate: 'Digital Love' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Digital Love (Boris Dlugosch Remix)' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Digital Love (Allen Walker & Le Pimp Remix) [Mixed]' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Digital Love' by 'TUAWKI & The Magic Hours' | T_Sim: 1.00, A_Sim: 0.25
+   -> Candidate: 'Around the World' by 'Daft Punk' | T_Sim: 0.21, A_Sim: 1.00
+   -> Candidate: 'Digital Love (Computer Game Version)' by '8-Bit Arcade' | T_Sim: 1.00, A_Sim: 0.20
+   -> Candidate: 'Digital Love' by 'Twinkle Twinkle Little Rock Star' | T_Sim: 1.00, A_Sim: 0.15
+   -> Candidate: 'The Grid (Remixed by The Crystal Method)' by 'The Crystal Method & Daft Punk' | T_Sim: 0.10, A_Sim: 0.47
+   -> Candidate: 'Digital Love' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Digital Love' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Digital Love (Daft Punk Reimagined)' by 'Nu Deco Ensemble' | T_Sim: 1.00, A_Sim: 0.24
+   => MATCH FOUND! Score: 1.00
+[Preview Search] Target: 'Aerodynamic' by 'Daft Punk'
+   -> Candidate: 'Aerodynamic' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'One More Time / Aerodynamic (Live)' by 'Daft Punk' | T_Sim: 0.59, A_Sim: 1.00
+   -> Candidate: 'Aerodynamic (Daft Punk Remix)' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'Aerodynamic Beats / Gabrielle , Forget About the World (Live)' by 'Daft Punk' | T_Sim: 0.35, A_Sim: 1.00
+   -> Candidate: 'Aerodynamic' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'One More Time (Short Radio Edit)' by 'Daft Punk' | T_Sim: 0.25, A_Sim: 1.00
+   -> Candidate: 'Aerodynamic (Mixed)' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'One More Time (Radio Edit)' by 'Daft Punk' | T_Sim: 0.25, A_Sim: 1.00
+   -> Candidate: 'Human After All / Together / One More Time / Music Sounds Better with You (Bonus Track)' by 'Daft Punk' | T_Sim: 0.20, A_Sim: 1.00
+   -> Candidate: 'Aerodynamic (Mixed)' by 'Daft Punk' | T_Sim: 1.00, A_Sim: 1.00
+   -> Candidate: 'One More Time' by 'Daft Punk' | T_Sim: 0.25, A_Sim: 1.00
+   => MATCH FOUND! Score: 1.00
+INFO:     127.0.0.1:51860 - "POST /dig/genre/tracks?user=%EA%B9%80%EB%AF%BC%EC%9E%AC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51982 - "OPTIONS /dig/artist/recommend HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51982 - "POST /dig/artist/recommend HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/cors.py", line 93, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/cors.py", line 144, in simple_response
+    await self.app(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/routing.py", line 355, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/routing.py", line 243, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/main.py", line 273, in dig_artist
+    final_recs = recommender.recommend_artist_focus(artist, limit=15, exclude_ids=list(exclude))
+                 ^^^^^^^^^^^
+NameError: name 'recommender' is not defined. Did you mean: 'Recommender'?
+INFO:     127.0.0.1:51990 - "POST /dig/artist/recommend HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/cors.py", line 93, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/cors.py", line 144, in simple_response
+    await self.app(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/routing.py", line 355, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/venv/lib/python3.13/site-packages/fastapi/routing.py", line 243, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gimminjae/Desktop/학교/쿠빅/Lastfm-Spotify-recommender-system-using-bandit/developer_minjae/backend-ml/main.py", line 273, in dig_artist
+    final_recs = recommender.recommend_artist_focus(artist, limit=15, exclude_ids=list(exclude))
+                 ^^^^^^^^^^^
+NameError: name 'recommender' is not defined. Did you mean: 'Recommender'?
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [12787]
+INFO:     Stopping reloader process [10348]
