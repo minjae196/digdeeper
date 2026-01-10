@@ -1260,18 +1260,27 @@ audio {
 
     /* Input cards */
     .input-card {
-        padding: 1.5rem;
+        padding: 1.5rem 1rem;
         border-radius: 16px;
+    }
+
+    .input-group {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.75rem !important;
+        width: 100%;
     }
 
     input[type="text"] {
         font-size: 1rem;
         padding: 0.875rem 1rem;
+        width: 100%;
     }
 
     .analyze-btn {
         padding: 0.875rem 1.5rem;
         font-size: 0.95rem;
+        width: 100%;
     }
 
     /* Tabs - horizontal scroll on mobile */
@@ -1431,17 +1440,23 @@ audio {
     }
 
     .input-card {
-        padding: 1.25rem;
+        padding: 1.25rem 0.75rem;
+    }
+
+    .input-group {
+        gap: 0.5rem !important;
     }
 
     input[type="text"] {
         font-size: 0.95rem;
         padding: 0.75rem 0.875rem;
+        width: 100%;
     }
 
     .analyze-btn {
         padding: 0.75rem 1.25rem;
         font-size: 0.9rem;
+        width: 100%;
     }
 
     .tab-btn {

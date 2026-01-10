@@ -586,6 +586,11 @@ document.addEventListener('DOMContentLoaded', () => {
     artistBtn.addEventListener('click', () => digArtist(false));
     artistRefreshBtn.addEventListener('click', () => digArtist(true));
 
+    // Allow Enter key to trigger artist search
+    artistInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') digArtist(false);
+    });
+
 
     // --- Track Digging ---
     const trackBtn = document.getElementById('trackBtn');
@@ -663,6 +668,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     trackBtn.addEventListener('click', () => digTrack(false));
     trackRefreshBtn.addEventListener('click', () => digTrack(true));
+
+    // Allow Enter key to trigger track search
+    trackInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') digTrack(false);
+    });
+    trackArtistInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') digTrack(false);
+    });
 
 
     // --- Genre Digging (Mind Map) ---
@@ -749,6 +762,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     genreBtn.addEventListener('click', () => digGenre(false));
     genreRefreshBtn.addEventListener('click', () => digGenre(true));
+
+    // Allow Enter key to trigger genre search
+    genreInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') digGenre(false);
+    });
 
     function renderMindMap(center, related) {
         mindMap.innerHTML = '';
