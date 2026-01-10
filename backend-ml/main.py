@@ -228,10 +228,12 @@ def enrich_tracks_with_spotify(tracks: list, token: str):
                  # Fallback to iTunes if Spotify found track but no preview
                  preview_url = get_itunes_preview(s_info['name'], s_info['artists'][0]['name'])
 
+            album_image = s_info['album']['images'][0]['url'] if s_info['album']['images'] else t.get("image", "")
             results.append({
                 "name": s_info['name'],
                 "artist": s_info['artists'][0]['name'],
-                "image": s_info['album']['images'][0]['url'] if s_info['album']['images'] else t.get("image", ""),
+                "image": album_image,
+                "album_cover_url": album_image,  # Provide both field names for compatibility
                 "preview_url": preview_url,
                 "id": s_info['id'],
                 "type": t.get("type", "recommendation")
@@ -250,9 +252,11 @@ def enrich_tracks_with_spotify(tracks: list, token: str):
 
             if isinstance(t_copy.get("artist"), dict):
                  t_copy["artist"] = t_copy["artist"]["name"]
-            # Try to get image if missing
-            if not t_copy.get("image"):
-                 t_copy["image"] = "" # Placeholder handled by frontend
+            
+            # Ensure both image field names are present
+            existing_image = t_copy.get("image", "")
+            t_copy["image"] = existing_image
+            t_copy["album_cover_url"] = existing_image
             results.append(t_copy)
     return results
 

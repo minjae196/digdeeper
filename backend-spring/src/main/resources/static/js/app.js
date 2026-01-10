@@ -925,7 +925,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const card = document.createElement('div');
             card.className = 'track-card';
 
-            const imgUrl = rec.image || rec.album_cover_url || 'https://via.placeholder.com/300/111/fff?text=No+Image';
+            const imgUrl = rec.image || rec.album_cover_url || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="300"%3E%3Crect fill="%23111" width="300" height="300"/%3E%3Ctext fill="%23fff" font-family="Arial" font-size="20" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3ENo Image%3C/text%3E%3C/svg%3E';
 
             // Image Container
             const imageContainer = document.createElement('div');
