@@ -68,9 +68,19 @@ class SpotifyAuthManager:
     def get_client_credentials_token(self):
         """
         Obtains an access token using Client Credentials Flow (for public data/search).
+        Caches the token and reuses it if still valid.
         Returns None if network/connection fails.
         """
+        # Check if we already have a valid token
+        if self.token_info and 'access_token' in self.token_info:
+            # Check if token is still valid (with 5 minute buffer)
+            if 'expires_at' in self.token_info and time.time() < (self.token_info['expires_at'] - 300):
+                print(f"✅ Reusing cached Spotify token (expires in {int(self.token_info['expires_at'] - time.time())}s)")
+                return self.token_info['access_token']
+        
+        # Token expired or doesn't exist, get a new one
         try:
+            print("🔄 Fetching new Spotify Client Credentials token...")
             auth_header = base64.b64encode(f"{self.client_id}:{self.client_secret}".encode()).decode()
             headers = {
                 "Authorization": f"Basic {auth_header}",
@@ -86,6 +96,7 @@ class SpotifyAuthManager:
             self.token_info = token_data
             self.token_info['expires_at'] = time.time() + self.token_info['expires_in']
             
+            print(f"✅ New Spotify token obtained (valid for {self.token_info['expires_in']}s)")
             return token_data['access_token']
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.RequestException) as e:
             print(f"⚠️ Failed to get Spotify token: {e}")
