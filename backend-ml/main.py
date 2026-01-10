@@ -272,8 +272,12 @@ async def dig_artist(request: DigRequest):
     # Use the new centralized logic
     final_recs = recommender.recommend_artist_focus(artist, limit=15, exclude_ids=list(exclude))
     
-    # Enrichment
-    enriched_tracks = enrich_tracks_with_spotify(final_recs, token)
+    # Enrichment (handle case where Spotify is unavailable)
+    if token:
+        enriched_tracks = enrich_tracks_with_spotify(final_recs, token)
+    else:
+        print("⚠️ Spotify unavailable, using iTunes only for enrichment")
+        enriched_tracks = enrich_tracks_with_spotify(final_recs, None)
     
     return {
         "similar_artists": [], 
@@ -295,7 +299,12 @@ async def dig_track(request: DigRequest):
     
     recs = recommender.recommend_track_focus(track, artist, limit=15, exclude_ids=list(exclude))
     
-    return enrich_tracks_with_spotify(recs, token)
+    # Handle case where Spotify is unavailable
+    if token:
+        return enrich_tracks_with_spotify(recs, token)
+    else:
+        print("⚠️ Spotify unavailable, using iTunes only for enrichment")
+        return enrich_tracks_with_spotify(recs, None)
 
 @app.get("/dig/genre/map")
 def get_genre_map(genre: str, user: str = "default"):

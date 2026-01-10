@@ -68,20 +68,25 @@ class SpotifyAuthManager:
     def get_client_credentials_token(self):
         """
         Obtains an access token using Client Credentials Flow (for public data/search).
+        Returns None if network/connection fails.
         """
-        auth_header = base64.b64encode(f"{self.client_id}:{self.client_secret}".encode()).decode()
-        headers = {
-            "Authorization": f"Basic {auth_header}",
-            "Content-Type": "application/x-www-form-urlencoded"
-        }
-        data = {"grant_type": "client_credentials"}
-        
-        response = requests.post("https://accounts.spotify.com/api/token", headers=headers, data=data)
-        response.raise_for_status()
-        
-        token_data = response.json()
-        # For client credentials, we don't get a refresh token, just an access token with expiry
-        self.token_info = token_data
-        self.token_info['expires_at'] = time.time() + self.token_info['expires_in']
-        
-        return token_data['access_token']
+        try:
+            auth_header = base64.b64encode(f"{self.client_id}:{self.client_secret}".encode()).decode()
+            headers = {
+                "Authorization": f"Basic {auth_header}",
+                "Content-Type": "application/x-www-form-urlencoded"
+            }
+            data = {"grant_type": "client_credentials"}
+            
+            response = requests.post("https://accounts.spotify.com/api/token", headers=headers, data=data, timeout=10)
+            response.raise_for_status()
+            
+            token_data = response.json()
+            # For client credentials, we don't get a refresh token, just an access token with expiry
+            self.token_info = token_data
+            self.token_info['expires_at'] = time.time() + self.token_info['expires_in']
+            
+            return token_data['access_token']
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.RequestException) as e:
+            print(f"⚠️ Failed to get Spotify token: {e}")
+            return None
