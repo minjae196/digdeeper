@@ -28,7 +28,8 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-webflux' // For WebClient (Communicating with Python)
 	compileOnly 'org.projectlombok:lombok:1.18.36'
-	runtimeOnly 'com.h2database:h2' // In-memory DB for start
+	runtimeOnly 'com.h2database:h2' // In-memory DB for local dev
+	runtimeOnly 'org.postgresql:postgresql' // PostgreSQL for production
 	annotationProcessor 'org.projectlombok:lombok:1.18.36'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
