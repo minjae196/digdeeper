@@ -199,6 +199,54 @@ document.addEventListener('DOMContentLoaded', () => {
     // Store current recommendations for specific exclusion during refresh
     let currentRecs = [];
 
+    // Helper function for API requests with automatic retry
+    async function fetchWithRetry(url, options = {}, maxRetries = 2) {
+        let lastError;
+
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+            try {
+                console.log(`[API] Attempt ${attempt + 1}/${maxRetries + 1}: ${options.method || 'GET'} ${url}`);
+
+                const response = await fetch(url, {
+                    ...options,
+                    signal: AbortSignal.timeout(30000) // 30 second timeout
+                });
+
+                if (response.ok) {
+                    return response;
+                }
+
+                // If it's a 5xx error, retry
+                if (response.status >= 500 && attempt < maxRetries) {
+                    console.warn(`[API] Server error ${response.status}, retrying in ${Math.pow(2, attempt)}s...`);
+                    lastError = new Error(`Server error: ${response.status}`);
+                    await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+                    continue;
+                }
+
+                // For 4xx errors, don't retry
+                if (response.status >= 400 && response.status < 500) {
+                    throw new Error(`Client error: ${response.status}`);
+                }
+
+                return response;
+            } catch (error) {
+                lastError = error;
+
+                // Retry on network errors
+                if (attempt < maxRetries && (error.name === 'TypeError' || error.name === 'NetworkError' || error.name === 'TimeoutError' || error.name === 'AbortError')) {
+                    console.warn(`[API] Network error, retrying in ${Math.pow(2, attempt)}s... (${error.message})`);
+                    await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+                    continue;
+                }
+
+                throw error;
+            }
+        }
+
+        throw lastError;
+    }
+
     // --- UI Transition Helpers ---
     function switchLayoutToResults(activeResultId) {
         document.body.classList.add('mode-results');
@@ -550,7 +598,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const knownTracks = await getKnownTracks();
 
-            const res = await fetch(`${API_BASE}/dig/artist/recommend`, {
+            const res = await fetchWithRetry(`${API_BASE}/dig/artist/recommend`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
