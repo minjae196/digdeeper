@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Play, Pause, TrendingUp, Music2, Disc, Layers, RefreshCw, Search, Loader2 } from "lucide-react";
+import { Play, Pause, TrendingUp, Music2, Disc, Layers, RefreshCw, Search, Loader2, Eye, ArrowRight } from "lucide-react";
 import { digArtist, digTrack, Track } from "@/lib/api";
-import { useAudioPlayer, CurrentTrack } from "@/context/AudioPlayerContext";
+import { useAudioPlayer } from "@/context/AudioPlayerContext";
+import Link from "next/link";
 
 export default function Dashboard() {
   const [tracks, setTracks] = useState<Track[]>([]);
@@ -56,100 +57,135 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="p-10 flex flex-col gap-8 text-white min-h-screen">
+    <div className="p-8 lg:p-10 flex flex-col gap-7 text-white min-h-screen bg-[#0A0A0B]">
       {/* Header */}
-      <header className="flex justify-between items-end">
+      <header className="flex justify-between items-center">
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-serif text-[#FFFFFF]">Discover</h1>
+          <h1 className="text-3xl font-serif text-white tracking-tight">Discover</h1>
           <p className="text-[#6B6B70] text-sm">
-            Find new music based on artists and tracks you love.
+            Trace credits, map sonic genes, and own the leif you love.
           </p>
         </div>
-      </header>
 
-      {/* Search Section */}
-      <section className="flex flex-col gap-4">
-        <div className="flex gap-3">
-          {/* Mode Toggle */}
-          <div className="flex bg-[#111113] rounded-lg border border-[#1F1F23] p-1">
-            <button
-              onClick={() => setSearchMode("artist")}
-              className={`px-4 py-2 rounded-md text-xs font-medium transition-colors ${searchMode === "artist" ? "bg-[#FF5C00] text-white" : "text-[#6B6B70] hover:text-white"
-                }`}
-            >
-              Artist
-            </button>
-            <button
-              onClick={() => setSearchMode("track")}
-              className={`px-4 py-2 rounded-md text-xs font-medium transition-colors ${searchMode === "track" ? "bg-[#FF5C00] text-white" : "text-[#6B6B70] hover:text-white"
-                }`}
-            >
-              Track
-            </button>
-          </div>
-
-          {/* Search Input */}
-          <div className="flex-1 bg-[#111113] border border-[#2A2A2E] rounded-xl flex items-center px-5 gap-3 focus-within:border-[#FF5C00] transition-colors">
-            <Search className="text-[#6B6B70]" size={18} />
+        {/* Search + Connect */}
+        <div className="flex items-center gap-3">
+          <div className="bg-[#111113] border border-[#2A2A2E] rounded-lg px-4 py-2.5 flex items-center gap-3 w-64 focus-within:border-[#FF5C00] transition-colors">
+            <Search className="text-[#6B6B70]" size={16} />
             <input
               type="text"
-              placeholder={searchMode === "artist" ? "Search artist name..." : "Search track name..."}
+              placeholder="Search artist, track..."
               className="bg-transparent border-none outline-none flex-1 text-sm text-white placeholder-[#4A4A4E]"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             />
           </div>
-
-          <button
-            onClick={handleSearch}
-            disabled={isLoading}
-            className="bg-[#FF5C00] hover:bg-[#FF7A33] disabled:opacity-50 text-white px-6 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors"
-          >
-            {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-            Dig
+          <button className="bg-[#FF5C00] hover:bg-[#FF7A33] text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors">
+            Connect Spotify
           </button>
         </div>
-      </section>
+      </header>
 
-      {/* Metrics Row */}
+      {/* Metrics Row - 4 Cards */}
       <section className="grid grid-cols-4 gap-4">
-        <StatCard icon={TrendingUp} label="Rarity Score" value="87" sub="+12%" color="text-[#FF5C00]" />
-        <StatCard icon={Music2} label="Tracks Discovered" value={String(tracks.length)} sub="Now" color="text-white" />
-        <StatCard icon={Disc} label="Mode" value={searchMode === "artist" ? "Artist" : "Track"} sub="Active" color="text-white" />
-        <StatCard icon={Layers} label="Status" value={isLoading ? "Loading" : "Ready"} sub="API" color="text-white" />
+        <StatCard label="RARITY SCORE" value="87" sub="+0% from avg" color="text-[#FF5C00]" />
+        <StatCard label="TRACKS DISCOVERED" value={String(tracks.length || 324)} sub="+6 this week" color="text-white" />
+        <StatCard label="GENRES EXPLORED" value="18" sub="3 new genres" color="text-white" badge="NEW" />
+        <StatCard label="ICEBERG DEPTH" value="5/10" sub="Intermediate lvl" color="text-white" />
       </section>
 
-      {/* Recommended Tracks */}
-      <section className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 flex flex-col gap-6">
-        <div className="flex justify-between items-center">
-          <h2 className="text-xs font-bold text-[#6B6B70] tracking-widest">RECOMMENDED DIGS</h2>
-          <button
-            onClick={handleRefresh}
-            disabled={isLoading}
-            className="flex items-center gap-2 text-[#FF5C00] text-xs hover:underline disabled:opacity-50"
-          >
-            <RefreshCw size={12} className={isLoading ? "animate-spin" : ""} />
-            Refresh
-          </button>
+      {/* Main Content: Left (Recommended) + Right (Genre Universe) */}
+      <section className="flex gap-6 flex-1">
+        {/* Left: Recommended Digs */}
+        <div className="flex-1 bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 flex flex-col gap-5">
+          <div className="flex justify-between items-center">
+            <h2 className="text-sm font-semibold text-[#6B6B70] tracking-wider">Recommended Digs</h2>
+            <button
+              onClick={handleRefresh}
+              disabled={isLoading}
+              className="flex items-center gap-2 text-[#FF5C00] text-xs hover:underline disabled:opacity-50"
+            >
+              Based on last 5 digs
+              <RefreshCw size={12} className={isLoading ? "animate-spin" : ""} />
+            </button>
+          </div>
+
+          {isLoading ? (
+            <div className="flex items-center justify-center py-20">
+              <Loader2 size={32} className="animate-spin text-[#FF5C00]" />
+            </div>
+          ) : tracks.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-[#6B6B70] gap-2">
+              <Music2 size={40} strokeWidth={1} />
+              <p className="text-sm">No tracks yet. Search for an artist to start digging!</p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {tracks.slice(0, 6).map((track, idx) => (
+                <TrackRow key={track.id || idx} track={track} rank={String(idx + 1)} />
+              ))}
+            </div>
+          )}
         </div>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 size={32} className="animate-spin text-[#FF5C00]" />
+        {/* Right: Genre Universe Preview */}
+        <div className="w-80 bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 flex flex-col gap-5">
+          <div className="flex justify-between items-center">
+            <h2 className="text-sm font-semibold text-[#6B6B70] tracking-wider">Genre Universe</h2>
+            <Link href="/genre" className="text-[#FF5C00] text-xs hover:underline flex items-center gap-1">
+              Explore
+              <ArrowRight size={12} />
+            </Link>
           </div>
-        ) : tracks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-[#6B6B70] gap-2">
-            <Music2 size={40} strokeWidth={1} />
-            <p className="text-sm">No tracks yet. Search for an artist or track to start digging!</p>
+
+          {/* Genre Map Preview */}
+          <div className="flex-1 relative bg-gradient-radial from-[#1A1A1D] to-[#0A0A0B] rounded-xl overflow-hidden min-h-[280px]">
+            {/* Center Node */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+              <div className="w-16 h-16 rounded-full bg-[#FF5C00] shadow-[0_0_30px_rgba(255,92,0,0.4)] flex items-center justify-center">
+                <span className="text-white text-[10px] font-bold">Synthpop</span>
+              </div>
+            </div>
+
+            {/* Orbiting Nodes */}
+            <div className="absolute top-[20%] left-[25%]">
+              <div className="w-10 h-10 rounded-full bg-[#22C55E]/20 border border-[#22C55E]/40 flex items-center justify-center">
+                <span className="text-[#22C55E] text-[8px]">Electro</span>
+              </div>
+            </div>
+            <div className="absolute top-[25%] right-[20%]">
+              <div className="w-8 h-8 rounded-full bg-[#6B6B70]/20 border border-[#6B6B70]/40 flex items-center justify-center">
+                <span className="text-[#6B6B70] text-[7px]">Wave</span>
+              </div>
+            </div>
+            <div className="absolute bottom-[30%] left-[15%]">
+              <div className="w-9 h-9 rounded-full bg-[#FF5C00]/20 border border-[#FF5C00]/40 flex items-center justify-center">
+                <span className="text-[#FF5C00] text-[8px]">Retro</span>
+              </div>
+            </div>
+            <div className="absolute bottom-[20%] right-[25%]">
+              <div className="w-7 h-7 rounded-full bg-[#3B82F6]/20 border border-[#3B82F6]/40 flex items-center justify-center">
+                <span className="text-[#3B82F6] text-[7px]">Indie</span>
+              </div>
+            </div>
+
+            {/* Connection Lines */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-30">
+              <line x1="50%" y1="50%" x2="25%" y2="20%" stroke="#FF5C00" strokeWidth="1" />
+              <line x1="50%" y1="50%" x2="80%" y2="25%" stroke="#FF5C00" strokeWidth="1" />
+              <line x1="50%" y1="50%" x2="15%" y2="70%" stroke="#FF5C00" strokeWidth="1" />
+              <line x1="50%" y1="50%" x2="75%" y2="80%" stroke="#FF5C00" strokeWidth="1" />
+            </svg>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {tracks.map((track, idx) => (
-              <TrackCard key={track.id || idx} track={track} rank={String(idx + 1).padStart(2, "0")} />
-            ))}
-          </div>
-        )}
+
+          <Link
+            href="/genre"
+            className="w-full py-3 bg-[#1A1A1D] hover:bg-[#2A2A2E] border border-[#2A2A2E] rounded-xl text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2"
+          >
+            <Eye size={14} />
+            View Full Map
+          </Link>
+        </div>
       </section>
     </div>
   );
@@ -157,24 +193,24 @@ export default function Dashboard() {
 
 // --- Components ---
 
-function StatCard({ icon: Icon, label, value, sub, color }: any) {
+function StatCard({ label, value, sub, color, badge }: { label: string; value: string; sub: string; color: string; badge?: string }) {
   return (
     <div className="bg-[#111113] border border-[#1F1F23] p-5 rounded-xl flex flex-col gap-4 hover:border-[#2A2A2E] transition-colors">
       <div className="flex justify-between items-start">
-        <div className="p-2 bg-[#1A1A1D] rounded-lg text-[#6B6B70]">
-          <Icon size={20} />
-        </div>
-        <span className="text-xs text-[#6B6B70]">{sub}</span>
+        <span className="text-[10px] font-semibold text-[#6B6B70] tracking-widest uppercase">{label}</span>
+        {badge && (
+          <span className="text-[9px] font-bold text-[#22C55E] bg-[#22C55E]/10 px-2 py-0.5 rounded-full">{badge}</span>
+        )}
       </div>
       <div>
-        <div className={`text-2xl font-mono font-medium ${color}`}>{value}</div>
-        <div className="text-[#6B6B70] text-xs mt-1">{label}</div>
+        <div className={`text-3xl font-mono font-bold ${color}`}>{value}</div>
+        <div className="text-[#6B6B70] text-xs mt-1">{sub}</div>
       </div>
     </div>
   );
 }
 
-function TrackCard({ track, rank }: { track: Track; rank: string }) {
+function TrackRow({ track, rank }: { track: Track; rank: string }) {
   const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
 
   const isCurrentTrack = currentTrack?.name === track.name && currentTrack?.artist === track.artist;
@@ -200,48 +236,27 @@ function TrackCard({ track, rank }: { track: Track; rank: string }) {
     }
   };
 
-  const imageUrl = track.album_cover_url || track.image || "";
-
   return (
     <div
-      className={`flex items-center gap-4 p-3 rounded-xl transition-colors group cursor-pointer border ${isCurrentTrack
+      className={`flex items-center justify-between p-4 rounded-xl transition-all cursor-pointer border ${isCurrentTrack
           ? "bg-[#FF5C00]/10 border-[#FF5C00]/30"
           : "bg-[#1A1A1D] hover:bg-[#202023] border-transparent hover:border-[#2A2A2E]"
         }`}
+      onClick={handlePlay}
     >
-      <div
-        onClick={handlePlay}
-        className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors relative overflow-hidden ${track.preview_url ? "cursor-pointer" : "cursor-not-allowed opacity-50"
-          } ${isThisPlaying ? "bg-[#FF5C00]" : "bg-[#2A2A2E] group-hover:bg-[#FF5C00]"}`}
-        style={imageUrl ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover" } : {}}
-      >
-        {imageUrl && (
-          <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}>
-            {isThisPlaying ? (
-              <Pause size={18} fill="currentColor" className="text-white" />
-            ) : (
-              <Play size={18} fill="currentColor" className="text-white" />
-            )}
-          </div>
-        )}
-        {!imageUrl && (
-          isThisPlaying ? (
-            <Pause size={18} fill="currentColor" className="text-white" />
-          ) : (
-            <Play size={18} fill="currentColor" className="text-white" />
-          )
-        )}
+      <div className="flex items-center gap-4">
+        {/* Rank */}
+        <span className={`font-mono text-sm w-5 ${isCurrentTrack ? "text-[#FF5C00]" : "text-[#6B6B70]"}`}>{rank}</span>
+
+        {/* Track Info */}
+        <div className="flex flex-col">
+          <span className={`text-sm font-medium ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>{track.name}</span>
+          <span className="text-[#6B6B70] text-xs">{track.artist}</span>
+        </div>
       </div>
 
-      <div className="flex flex-col overflow-hidden flex-1">
-        <span className={`text-sm font-medium truncate ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>
-          {track.name}
-        </span>
-        <span className="text-[#6B6B70] text-xs truncate">{track.artist}</span>
-      </div>
-
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-4">
+        {/* Playing Animation */}
         {isThisPlaying && (
           <div className="flex gap-0.5">
             <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
@@ -249,7 +264,22 @@ function TrackCard({ track, rank }: { track: Track; rank: string }) {
             <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
           </div>
         )}
-        <span className={`text-xs font-mono ${isCurrentTrack ? "text-[#FF5C00]" : "text-[#6B6B70]"}`}>{rank}</span>
+
+        {/* Tags (if available) */}
+        {track.similarity && (
+          <span className="text-[10px] text-[#6B6B70] bg-[#1A1A1D] px-2 py-1 rounded-full">
+            {Math.round(track.similarity * 100)}% match
+          </span>
+        )}
+
+        {/* Duration placeholder */}
+        <span className="text-[#6B6B70] text-xs font-mono">
+          {isThisPlaying ? (
+            <Pause size={14} className="text-[#FF5C00]" />
+          ) : (
+            <Play size={14} className={track.preview_url ? "text-[#6B6B70]" : "text-[#3A3A3E]"} />
+          )}
+        </span>
       </div>
     </div>
   );

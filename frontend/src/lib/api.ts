@@ -11,6 +11,7 @@ export interface Track {
     image?: string;
     score?: number;
     type?: string;
+    similarity?: number;
 }
 
 export interface GenreNode {
