@@ -246,68 +246,76 @@ def _chunk(items: list, size: int):
 
 
 def _attach_audio_features(tracks: list, supabase) -> None:
-    pairs = []
-    for track in tracks:
-        if not isinstance(track, dict):
-            continue
-        title = track.get("name") or track.get("title")
-        artist = _normalize_artist_name(track.get("artist"))
-        if not title or not artist:
-            continue
-        pairs.append((title, artist))
-
-    unique_pairs = set(pairs)
-    if not unique_pairs:
+    """Attach audio features from Supabase to tracks. Fails silently on connection errors."""
+    if supabase is None:
         return
+    
+    try:
+        pairs = []
+        for track in tracks:
+            if not isinstance(track, dict):
+                continue
+            title = track.get("name") or track.get("title")
+            artist = _normalize_artist_name(track.get("artist"))
+            if not title or not artist:
+                continue
+            pairs.append((title, artist))
 
-    titles = list({title for title, _ in unique_pairs})
-    artists = list({artist for _, artist in unique_pairs})
+        unique_pairs = set(pairs)
+        if not unique_pairs:
+            return
 
-    songs = []
-    for title_chunk in _chunk(titles, 100):
-        for artist_chunk in _chunk(artists, 100):
+        titles = list({title for title, _ in unique_pairs})
+        artists = list({artist for _, artist in unique_pairs})
+
+        songs = []
+        for title_chunk in _chunk(titles, 100):
+            for artist_chunk in _chunk(artists, 100):
+                response = (
+                    supabase.table("songs")
+                    .select("id,title,artist")
+                    .in_("title", title_chunk)
+                    .in_("artist", artist_chunk)
+                    .execute()
+                )
+                if response.data:
+                    songs.extend(response.data)
+
+        song_map = {}
+        for song in songs:
+            key = (song.get("title"), song.get("artist"))
+            if key in unique_pairs and song.get("id"):
+                song_map[key] = song.get("id")
+
+        song_ids = list(song_map.values())
+        if not song_ids:
+            return
+
+        feature_map = {}
+        for id_chunk in _chunk(song_ids, 200):
             response = (
-                supabase.table("songs")
-                .select("id,title,artist")
-                .in_("title", title_chunk)
-                .in_("artist", artist_chunk)
+                supabase.table("audio_features")
+                .select("song_id,bpm,key_tonal,key_scale,energy,valence,analysis_status")
+                .in_("song_id", id_chunk)
                 .execute()
             )
             if response.data:
-                songs.extend(response.data)
+                for feature in response.data:
+                    feature_map[feature.get("song_id")] = feature
 
-    song_map = {}
-    for song in songs:
-        key = (song.get("title"), song.get("artist"))
-        if key in unique_pairs and song.get("id"):
-            song_map[key] = song.get("id")
-
-    song_ids = list(song_map.values())
-    if not song_ids:
-        return
-
-    feature_map = {}
-    for id_chunk in _chunk(song_ids, 200):
-        response = (
-            supabase.table("audio_features")
-            .select("song_id,bpm,key_tonal,key_scale,energy,valence,analysis_status")
-            .in_("song_id", id_chunk)
-            .execute()
-        )
-        if response.data:
-            for feature in response.data:
-                feature_map[feature.get("song_id")] = feature
-
-    for track in tracks:
-        if not isinstance(track, dict):
-            continue
-        title = track.get("name") or track.get("title")
-        artist = _normalize_artist_name(track.get("artist"))
-        if not title or not artist:
-            continue
-        song_id = song_map.get((title, artist))
-        if song_id and song_id in feature_map:
-            track["audio_features"] = feature_map[song_id]
+        for track in tracks:
+            if not isinstance(track, dict):
+                continue
+            title = track.get("name") or track.get("title")
+            artist = _normalize_artist_name(track.get("artist"))
+            if not title or not artist:
+                continue
+            song_id = song_map.get((title, artist))
+            if song_id and song_id in feature_map:
+                track["audio_features"] = feature_map[song_id]
+    except Exception as e:
+        print(f"[Warning] Failed to attach audio features from Supabase: {e}")
+        # Continue without audio features - not critical for recommendations
 
 from services.apple_scraper import scrape_apple_music_playlist
 from services.youtube_importer import import_youtube_playlist
