@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, User, Gem, Activity, Zap, Mic2, Disc, Play, Pause, Loader2 } from "lucide-react";
 import { digArtist, Track } from "@/lib/api";
-import { useAudioPlayer } from "@/context/AudioPlayerContext";
 
 // Note: My Taste page currently shows mock profile data
 // TODO: Implement user profile storage and retrieval from backend
@@ -39,10 +38,38 @@ export default function MyTastePage() {
     const [profile] = useState<UserProfile>(mockProfile);
     const [recentTracks, setRecentTracks] = useState<Track[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+    const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 
     useEffect(() => {
         loadRecentTracks();
     }, []);
+
+    useEffect(() => {
+        return () => {
+            if (audio) {
+                audio.pause();
+                audio.src = "";
+            }
+        };
+    }, [audio]);
+
+    const handlePlayTrack = (track: Track) => {
+        if (!track.preview_url) return;
+        const trackId = track.id || track.name;
+        if (playingTrackId === trackId) {
+            if (audio) { audio.pause(); audio.src = ""; }
+            setPlayingTrackId(null);
+            setAudio(null);
+        } else {
+            if (audio) { audio.pause(); audio.src = ""; }
+            const newAudio = new Audio(track.preview_url);
+            newAudio.play();
+            newAudio.onended = () => { setPlayingTrackId(null); setAudio(null); };
+            setAudio(newAudio);
+            setPlayingTrackId(trackId);
+        }
+    };
 
     const loadRecentTracks = async () => {
         setIsLoading(true);
@@ -58,7 +85,7 @@ export default function MyTastePage() {
     };
 
     return (
-        <div className="p-10 flex flex-col gap-8 text-white min-h-screen">
+        <div className="p-10 flex flex-col gap-8 text-white min-h-screen bg-[#0A0A0B]">
             {/* Header */}
             <header className="flex justify-between items-end">
                 <div className="flex flex-col gap-2">
@@ -160,7 +187,7 @@ export default function MyTastePage() {
                         ) : (
                             <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
                                 {recentTracks.map((track, idx) => (
-                                    <AlbumCard key={track.id || idx} track={track} />
+                                    <AlbumCard key={track.id || idx} track={track} isPlaying={playingTrackId === (track.id || track.name)} onPlay={() => handlePlayTrack(track)} />
                                 ))}
                             </div>
                         )}
@@ -225,47 +252,17 @@ function TraitBar({ label, value, color }: { label: string; value: number; color
     );
 }
 
-function AlbumCard({ track }: { track: Track }) {
-    const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
-
-    const isCurrentTrack = currentTrack?.name === track.name && currentTrack?.artist === track.artist;
-    const isThisPlaying = isCurrentTrack && isPlaying;
-
-    const handlePlay = () => {
-        if (!track.preview_url) return;
-
-        if (isCurrentTrack) {
-            if (isPlaying) {
-                pause();
-            } else {
-                resume();
-            }
-        } else {
-            play({
-                id: track.id,
-                name: track.name,
-                artist: track.artist,
-                preview_url: track.preview_url,
-                album_cover_url: track.album_cover_url || track.image,
-            });
-        }
-    };
-
+function AlbumCard({ track, isPlaying, onPlay }: { track: Track; isPlaying: boolean; onPlay: () => void }) {
     const imageUrl = track.album_cover_url || track.image || "";
-
     return (
-        <div className="flex flex-col gap-3 min-w-[140px] group cursor-pointer" onClick={handlePlay}>
+        <div className="flex flex-col gap-3 min-w-[140px] group cursor-pointer" onClick={onPlay}>
             <div
-                className={`w-full aspect-square rounded-lg flex items-center justify-center transition-colors relative overflow-hidden ${isCurrentTrack ? "ring-2 ring-[#FF5C00]" : ""
-                    }`}
+                className={`w-full aspect-square rounded-lg flex items-center justify-center relative overflow-hidden ${isPlaying ? "ring-2 ring-[#FF5C00]" : ""}`}
                 style={imageUrl ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover" } : { backgroundColor: "#2A2A2E" }}
             >
                 {!imageUrl && <Disc size={32} className="text-[#6B6B70]" />}
-                <div
-                    className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                        }`}
-                >
-                    {isThisPlaying ? (
+                <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${isPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                    {isPlaying ? (
                         <div className="flex flex-col items-center gap-1">
                             <Pause fill="white" className="text-white" size={24} />
                             <div className="flex gap-0.5">
@@ -280,7 +277,7 @@ function AlbumCard({ track }: { track: Track }) {
                 </div>
             </div>
             <div className="flex flex-col px-1">
-                <span className={`text-sm font-medium truncate ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>{track.name}</span>
+                <span className={`text-sm font-medium truncate ${isPlaying ? "text-[#FF5C00]" : "text-white"}`}>{track.name}</span>
                 <span className="text-[#6B6B70] text-[11px] truncate">{track.artist}</span>
             </div>
         </div>

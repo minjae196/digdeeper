@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Link as LinkIcon, Zap, Play, Pause, CheckCircle, Music, ArrowRight, Loader2, BarChart3, Sparkles } from "lucide-react";
 import { importPlaylist, analyzeAndRecommend, Track, ProfileData } from "@/lib/api";
-import { useAudioPlayer } from "@/context/AudioPlayerContext";
 
 export default function ImportPage() {
     const [inputUrl, setInputUrl] = useState("");
@@ -15,6 +14,10 @@ export default function ImportPage() {
     // Analysis Results
     const [profile, setProfile] = useState<ProfileData | null>(null);
     const [recommendations, setRecommendations] = useState<Track[]>([]);
+
+    // Audio playback
+    const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+    const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 
     const handleImport = async () => {
         if (!inputUrl) return;
@@ -56,8 +59,36 @@ export default function ImportPage() {
         }
     };
 
+    const handlePlayTrack = (track: Track) => {
+        if (!track.preview_url) return;
+
+        const trackId = track.id || track.name;
+
+        if (playingTrackId === trackId) {
+            if (audio) {
+                audio.pause();
+                audio.src = "";
+            }
+            setPlayingTrackId(null);
+            setAudio(null);
+        } else {
+            if (audio) {
+                audio.pause();
+                audio.src = "";
+            }
+            const newAudio = new Audio(track.preview_url);
+            newAudio.play();
+            newAudio.onended = () => {
+                setPlayingTrackId(null);
+                setAudio(null);
+            };
+            setAudio(newAudio);
+            setPlayingTrackId(trackId);
+        }
+    };
+
     return (
-        <div className="p-10 flex flex-col gap-8 text-white min-h-screen">
+        <div className="p-10 flex flex-col gap-8 text-white min-h-screen bg-[#0A0A0B]">
             {/* Header */}
             <header className="flex flex-col gap-6 max-w-4xl mx-auto w-full">
                 <div className="flex flex-col gap-2 text-center md:text-left">
@@ -135,12 +166,44 @@ export default function ImportPage() {
                                 <p className="text-sm">No tracks imported yet.</p>
                             </div>
                         ) : (
-                            tracks.map((track, idx) => (
-                                <TrackItem
-                                    key={idx}
-                                    track={track}
-                                />
-                            ))
+                            tracks.map((track, idx) => {
+                                const title = track.name || "Unknown Title";
+                                const artist = typeof track.artist === "string" ? track.artist : (track.artist as any)?.name || "Unknown Artist";
+                                const trackId = track.id || title;
+                                const isPlaying = playingTrackId === trackId;
+
+                                return (
+                                    <div
+                                        key={`import-track-${trackId}-${idx}`}
+                                        className={`flex items-center justify-between p-3 rounded-xl border group transition-all ${isPlaying ? "bg-[#FF5C00]/10 border-[#FF5C00]/30" : "bg-[#1A1A1D] border-transparent hover:border-[#2A2A2E]"
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-4">
+                                            <div
+                                                onClick={() => handlePlayTrack(track)}
+                                                className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${isPlaying
+                                                        ? "bg-[#FF5C00] text-white"
+                                                        : "bg-[#2A2A2E] text-[#6B6B70] group-hover:text-white group-hover:bg-[#FF5C00]"
+                                                    } ${!track.preview_url && "opacity-50 cursor-not-allowed"}`}
+                                            >
+                                                {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <span className={`text-sm font-medium line-clamp-1 ${isPlaying ? "text-[#FF5C00]" : "text-white"}`}>{title}</span>
+                                                <span className="text-[#6B6B70] text-xs line-clamp-1">{artist}</span>
+                                            </div>
+                                        </div>
+
+                                        {isPlaying && (
+                                            <div className="flex gap-0.5 mr-2">
+                                                <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                                                <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                                                <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })
                         )}
                     </div>
                 </section>
@@ -169,7 +232,7 @@ export default function ImportPage() {
                                     <div className="flex flex-wrap gap-2">
                                         {profile.top_tags.slice(0, 5).map((tag, idx) => (
                                             <span
-                                                key={tag.tag}
+                                                key={`tag-${tag.tag}-${idx}`}
                                                 className={`px-3 py-1.5 rounded-full text-xs font-medium ${idx === 0
                                                         ? "bg-[#FF5C00]/10 text-[#FF5C00]"
                                                         : idx === 1
@@ -189,8 +252,8 @@ export default function ImportPage() {
                                 <div className="flex flex-col gap-3">
                                     <span className="text-[11px] font-bold text-[#6B6B70] tracking-widest">TOP ARTISTS</span>
                                     <div className="flex flex-wrap gap-2">
-                                        {profile.top_artists.slice(0, 3).map((artist) => (
-                                            <span key={artist.name} className="px-3 py-1.5 rounded-full bg-[#1A1A1D] text-xs text-white">
+                                        {profile.top_artists.slice(0, 3).map((artist, idx) => (
+                                            <span key={`artist-${artist.name}-${idx}`} className="px-3 py-1.5 rounded-full bg-[#1A1A1D] text-xs text-white">
                                                 {artist.name}
                                             </span>
                                         ))}
@@ -205,14 +268,47 @@ export default function ImportPage() {
                                 <div className="flex flex-col gap-4">
                                     <span className="text-[11px] font-bold text-[#6B6B70] tracking-widest">RECOMMENDED FOR YOU</span>
                                     <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto">
-                                        {recommendations.slice(0, 5).map((track, idx) => (
-                                            <RecTrackItem
-                                                key={track.id || idx}
-                                                track={track}
-                                                badge={idx === 0 ? "Top Pick" : undefined}
-                                                badgeColor="text-[#FF5C00] bg-[#FF5C00]/10"
-                                            />
-                                        ))}
+                                        {recommendations.slice(0, 5).map((track, idx) => {
+                                            const trackId = track.id || track.name;
+                                            const isPlaying = playingTrackId === trackId;
+
+                                            return (
+                                                <div
+                                                    key={`rec-${trackId}-${idx}`}
+                                                    className={`flex items-center justify-between p-3 rounded-xl border transition-all ${isPlaying ? "bg-[#FF5C00]/10 border-[#FF5C00]/30" : "bg-[#1A1A1D] border-transparent hover:border-[#2A2A2E]"
+                                                        }`}
+                                                    onClick={() => handlePlayTrack(track)}
+                                                >
+                                                    <div className="flex items-center gap-3">
+                                                        <div
+                                                            className={`w-9 h-9 rounded flex items-center justify-center shadow-sm cursor-pointer transition-colors ${isPlaying ? "bg-[#FF5C00]" : "bg-gradient-to-br from-[#FF5C00] to-[#FF8A4C]"
+                                                                } ${!track.preview_url && "opacity-50 cursor-not-allowed"}`}
+                                                        >
+                                                            {isPlaying ? <Pause size={14} className="text-white" /> : <Music size={14} className="text-white" />}
+                                                        </div>
+                                                        <div className="flex flex-col">
+                                                            <span className={`text-sm font-medium line-clamp-1 ${isPlaying ? "text-[#FF5C00]" : "text-white"}`}>
+                                                                {track.name}
+                                                            </span>
+                                                            <span className="text-[#6B6B70] text-[11px] line-clamp-1">{track.artist}</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2">
+                                                        {isPlaying && (
+                                                            <div className="flex gap-0.5">
+                                                                <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                                                                <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                                                                <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                                                            </div>
+                                                        )}
+                                                        {idx === 0 && (
+                                                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full text-[#FF5C00] bg-[#FF5C00]/10">Top Pick</span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
@@ -236,124 +332,6 @@ function PlatformBadge({ name, color, bg }: any) {
         <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${bg}`}>
             <CheckCircle size={10} className={color} />
             <span className={`text-[11px] font-medium ${color}`}>{name}</span>
-        </div>
-    );
-}
-
-function TrackItem({ track }: { track: Track }) {
-    const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
-
-    const title = track.name || "Unknown Title";
-    const artist = typeof track.artist === "string" ? track.artist : (track.artist as any)?.name || "Unknown Artist";
-
-    const isCurrentTrack = currentTrack?.name === title && currentTrack?.artist === artist;
-    const isThisPlaying = isCurrentTrack && isPlaying;
-
-    const handlePlay = () => {
-        if (!track.preview_url) return;
-
-        if (isCurrentTrack) {
-            if (isPlaying) {
-                pause();
-            } else {
-                resume();
-            }
-        } else {
-            play({
-                id: track.id,
-                name: title,
-                artist: artist,
-                preview_url: track.preview_url,
-                album_cover_url: track.album_cover_url || track.image,
-            });
-        }
-    };
-
-    return (
-        <div className={`flex items-center justify-between p-3 rounded-xl border group transition-all ${isCurrentTrack
-                ? "bg-[#FF5C00]/10 border-[#FF5C00]/30"
-                : "bg-[#1A1A1D] border-transparent hover:border-[#2A2A2E]"
-            }`}>
-            <div className="flex items-center gap-4">
-                <div
-                    onClick={handlePlay}
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${isThisPlaying ? "bg-[#FF5C00] text-white" : "bg-[#2A2A2E] text-[#6B6B70] group-hover:text-white group-hover:bg-[#FF5C00]"
-                        } ${!track.preview_url && "opacity-50 cursor-not-allowed"}`}
-                >
-                    {isThisPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
-                </div>
-                <div className="flex flex-col">
-                    <span className={`text-sm font-medium line-clamp-1 ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>{title}</span>
-                    <span className="text-[#6B6B70] text-xs line-clamp-1">{artist}</span>
-                </div>
-            </div>
-
-            {isThisPlaying && (
-                <div className="flex gap-0.5 mr-2">
-                    <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
-                </div>
-            )}
-        </div>
-    );
-}
-
-function RecTrackItem({ track, badge, badgeColor }: { track: Track; badge?: string; badgeColor?: string }) {
-    const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
-
-    const isCurrentTrack = currentTrack?.name === track.name && currentTrack?.artist === track.artist;
-    const isThisPlaying = isCurrentTrack && isPlaying;
-
-    const handlePlay = () => {
-        if (!track.preview_url) return;
-
-        if (isCurrentTrack) {
-            if (isPlaying) {
-                pause();
-            } else {
-                resume();
-            }
-        } else {
-            play({
-                id: track.id,
-                name: track.name,
-                artist: track.artist,
-                preview_url: track.preview_url,
-                album_cover_url: track.album_cover_url || track.image,
-            });
-        }
-    };
-
-    return (
-        <div className={`flex items-center justify-between p-3 rounded-xl border transition-all ${isCurrentTrack
-                ? "bg-[#FF5C00]/10 border-[#FF5C00]/30"
-                : "bg-[#1A1A1D] border-transparent hover:border-[#2A2A2E]"
-            }`}>
-            <div className="flex items-center gap-3">
-                <div
-                    onClick={handlePlay}
-                    className={`w-9 h-9 rounded flex items-center justify-center shadow-sm cursor-pointer transition-colors ${isThisPlaying ? "bg-[#FF5C00]" : "bg-gradient-to-br from-[#FF5C00] to-[#FF8A4C]"
-                        } ${!track.preview_url && "opacity-50 cursor-not-allowed"}`}
-                >
-                    {isThisPlaying ? <Pause size={14} className="text-white" /> : <Music size={14} className="text-white" />}
-                </div>
-                <div className="flex flex-col">
-                    <span className={`text-sm font-medium line-clamp-1 ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>{track.name}</span>
-                    <span className="text-[#6B6B70] text-[11px] line-clamp-1">{track.artist}</span>
-                </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-                {isThisPlaying && (
-                    <div className="flex gap-0.5">
-                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
-                    </div>
-                )}
-                {badge && <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${badgeColor}`}>{badge}</span>}
-            </div>
         </div>
     );
 }

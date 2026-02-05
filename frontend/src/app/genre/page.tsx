@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Search, ChevronRight, Play, Pause, Users, Disc, Loader2, RefreshCw } from "lucide-react";
 import { getGenreMap, getGenreTracks, Track, GenreNode } from "@/lib/api";
-import { useAudioPlayer } from "@/context/AudioPlayerContext";
 
 export default function GenrePage() {
     const [searchQuery, setSearchQuery] = useState("");
@@ -12,11 +11,23 @@ export default function GenrePage() {
     const [tracks, setTracks] = useState<Track[]>([]);
     const [isLoadingMap, setIsLoadingMap] = useState(true);
     const [isLoadingTracks, setIsLoadingTracks] = useState(false);
+    const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+    const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 
     useEffect(() => {
         loadGenreMap(centerGenre);
         loadGenreTracks(centerGenre);
     }, []);
+
+    // Cleanup audio on unmount
+    useEffect(() => {
+        return () => {
+            if (audio) {
+                audio.pause();
+                audio.src = "";
+            }
+        };
+    }, [audio]);
 
     const loadGenreMap = async (genre: string) => {
         setIsLoadingMap(true);
@@ -55,6 +66,36 @@ export default function GenrePage() {
         setSearchQuery("");
     };
 
+    const handlePlayTrack = (track: Track) => {
+        if (!track.preview_url) return;
+
+        const trackId = track.id || track.name;
+
+        if (playingTrackId === trackId) {
+            // Stop playing
+            if (audio) {
+                audio.pause();
+                audio.src = "";
+            }
+            setPlayingTrackId(null);
+            setAudio(null);
+        } else {
+            // Stop previous and play new
+            if (audio) {
+                audio.pause();
+                audio.src = "";
+            }
+            const newAudio = new Audio(track.preview_url);
+            newAudio.play();
+            newAudio.onended = () => {
+                setPlayingTrackId(null);
+                setAudio(null);
+            };
+            setAudio(newAudio);
+            setPlayingTrackId(trackId);
+        }
+    };
+
     // Calculate positions for genre bubbles
     const getBubblePosition = (index: number, total: number) => {
         const angle = (index / total) * 2 * Math.PI - Math.PI / 2;
@@ -65,7 +106,7 @@ export default function GenrePage() {
     };
 
     return (
-        <div className="p-8 flex flex-col gap-6 text-white h-screen">
+        <div className="p-8 flex flex-col gap-6 text-white h-screen bg-[#0A0A0B]">
             {/* Header */}
             <header className="flex justify-between items-center mb-2">
                 <div className="flex flex-col gap-1">
@@ -122,7 +163,7 @@ export default function GenrePage() {
 
                                 return (
                                     <div
-                                        key={genre.name}
+                                        key={`genre-${genre.name}-${idx}`}
                                         className={`absolute px-4 py-2 rounded-full border cursor-pointer hover:scale-110 transition-transform z-10 ${colorClass}`}
                                         style={{ left: `${pos.x}%`, top: `${pos.y}%`, transform: "translate(-50%, -50%)" }}
                                         onClick={() => handleGenreClick(genre.name)}
@@ -136,7 +177,17 @@ export default function GenrePage() {
                             <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-20">
                                 {relatedGenres.slice(0, 10).map((genre, idx) => {
                                     const pos = getBubblePosition(idx, Math.min(relatedGenres.length, 10));
-                                    return <line key={genre.name} x1="50%" y1="50%" x2={`${pos.x}%`} y2={`${pos.y}%`} stroke="white" strokeWidth="1" />;
+                                    return (
+                                        <line
+                                            key={`line-${genre.name}-${idx}`}
+                                            x1="50%"
+                                            y1="50%"
+                                            x2={`${pos.x}%`}
+                                            y2={`${pos.y}%`}
+                                            stroke="white"
+                                            strokeWidth="1"
+                                        />
+                                    );
                                 })}
                             </svg>
                         </>
@@ -185,9 +236,52 @@ export default function GenrePage() {
                             </div>
                         ) : (
                             <div className="flex flex-col gap-2">
-                                {tracks.map((track, idx) => (
-                                    <GenreTrackItem key={track.id || idx} track={track} />
-                                ))}
+                                {tracks.map((track, idx) => {
+                                    const trackId = track.id || track.name;
+                                    const isPlaying = playingTrackId === trackId;
+
+                                    return (
+                                        <div
+                                            key={`track-${trackId}-${idx}`}
+                                            className={`flex items-center justify-between p-3 rounded-lg group cursor-pointer border transition-all ${isPlaying
+                                                    ? "bg-[#FF5C00]/10 border-[#FF5C00]/30"
+                                                    : "bg-[#1A1A1D] hover:bg-[#202023] border-transparent hover:border-[#2A2A2E]"
+                                                }`}
+                                            onClick={() => handlePlayTrack(track)}
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div
+                                                    className={`w-9 h-9 rounded flex items-center justify-center transition-colors cursor-pointer ${isPlaying
+                                                            ? "bg-[#FF5C00] text-white"
+                                                            : "bg-[#2A2A2E] group-hover:bg-[#FF5C00] group-hover:text-white text-[#6B6B70]"
+                                                        } ${!track.preview_url && "opacity-50 cursor-not-allowed"}`}
+                                                >
+                                                    {isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+                                                </div>
+                                                <div className="flex flex-col">
+                                                    <span className={`text-sm font-medium line-clamp-1 ${isPlaying ? "text-[#FF5C00]" : "text-white"}`}>
+                                                        {track.name}
+                                                    </span>
+                                                    <span className="text-[#6B6B70] text-[11px] line-clamp-1">{track.artist}</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-2">
+                                                {isPlaying && (
+                                                    <div className="flex gap-0.5">
+                                                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                                                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                                                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                                                    </div>
+                                                )}
+                                                <ChevronRight
+                                                    size={14}
+                                                    className={`transition-opacity ${isPlaying ? "opacity-100 text-[#FF5C00]" : "text-[#6B6B70] opacity-0 group-hover:opacity-100"}`}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         )}
                     </div>
@@ -199,67 +293,6 @@ export default function GenrePage() {
                         Explore More {centerGenre} Tracks
                     </button>
                 </div>
-            </div>
-        </div>
-    );
-}
-
-// --- Components ---
-
-function GenreTrackItem({ track }: { track: Track }) {
-    const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
-
-    const isCurrentTrack = currentTrack?.name === track.name && currentTrack?.artist === track.artist;
-    const isThisPlaying = isCurrentTrack && isPlaying;
-
-    const handlePlay = () => {
-        if (!track.preview_url) return;
-
-        if (isCurrentTrack) {
-            if (isPlaying) {
-                pause();
-            } else {
-                resume();
-            }
-        } else {
-            play({
-                id: track.id,
-                name: track.name,
-                artist: track.artist,
-                preview_url: track.preview_url,
-                album_cover_url: track.album_cover_url || track.image,
-            });
-        }
-    };
-
-    return (
-        <div className={`flex items-center justify-between p-3 rounded-lg group cursor-pointer border transition-all ${isCurrentTrack
-                ? "bg-[#FF5C00]/10 border-[#FF5C00]/30"
-                : "bg-[#1A1A1D] hover:bg-[#202023] border-transparent hover:border-[#2A2A2E]"
-            }`}>
-            <div className="flex items-center gap-3">
-                <div
-                    onClick={handlePlay}
-                    className={`w-9 h-9 rounded flex items-center justify-center transition-colors cursor-pointer ${isThisPlaying ? "bg-[#FF5C00] text-white" : "bg-[#2A2A2E] group-hover:bg-[#FF5C00] group-hover:text-white text-[#6B6B70]"
-                        } ${!track.preview_url && "opacity-50 cursor-not-allowed"}`}
-                >
-                    {isThisPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-                </div>
-                <div className="flex flex-col">
-                    <span className={`text-sm font-medium line-clamp-1 ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>{track.name}</span>
-                    <span className="text-[#6B6B70] text-[11px] line-clamp-1">{track.artist}</span>
-                </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-                {isThisPlaying && (
-                    <div className="flex gap-0.5">
-                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
-                    </div>
-                )}
-                <ChevronRight size={14} className={`transition-opacity ${isCurrentTrack ? "opacity-100 text-[#FF5C00]" : "text-[#6B6B70] opacity-0 group-hover:opacity-100"}`} />
             </div>
         </div>
     );
