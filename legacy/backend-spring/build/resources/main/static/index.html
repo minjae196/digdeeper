@@ -4,7 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Digging AI</title>
+    <title>Dig Deeper</title>
+
+    <!-- Open Graph / Social Sharing Meta Tags -->
+    <meta property="og:title" content="Dig Deeper">
+    <meta property="og:description"
+        content="music digger. Analyze your taste from Apple Music, Spotify, or YouTube Music.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://digdeeper.up.railway.app/">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Dig Deeper">
+    <meta name="twitter:description"
+        content="music digger. Analyze your taste from Apple Music, Spotify, or YouTube Music.">
+
 
     <!-- Google Fonts: Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,20 +47,20 @@
                         <button id="logoutBtn" class="gems-btn"
                             style="padding: 0.3rem 0.8rem; font-size: 0.85rem;">Logout</button>
                     </div>
-                    <button id="myGemsBtn" class="gems-btn">❤️</button>
+                    <button id="myGemsBtn" class="gems-btn">📤 Export</button>
                 </nav>
                 <h1>Dig Deeper</h1>
-                <p class="subtitle">AI-powered music discovery. Analyze your taste from <strong>Apple Music, Spotify, or
+                <p class="subtitle">music digger. Analyze your taste from <strong>Apple Music, Spotify, or
                         YouTube Music</strong>.</p>
             </header>
 
             <!-- Discovery Hub Tabs -->
             <nav class="discovery-tabs">
-                <button type="button" class="tab-btn active" data-tab="import">🔗 Import Playlist</button>
-                <button type="button" class="tab-btn" data-tab="artist">👨‍🎤 Artist Digging</button>
-                <button type="button" class="tab-btn" data-tab="track">🎵 Track Digging</button>
-                <button type="button" class="tab-btn" data-tab="genre">🌌 Genre Universe</button>
-                <button type="button" class="tab-btn" data-tab="taste">🧠 My Taste</button>
+                <button type="button" class="tab-btn active" data-tab="import">Import Your Playlist</button>
+                <button type="button" class="tab-btn" data-tab="artist">Digging from artist</button>
+                <button type="button" class="tab-btn" data-tab="track">Digging with track</button>
+                <button type="button" class="tab-btn" data-tab="genre">Genre digging</button>
+                <button type="button" class="tab-btn" data-tab="taste">My Taste</button>
             </nav>
 
             <!-- Tab Content: Import (Default) -->
@@ -55,7 +69,7 @@
                     <div class="input-group">
                         <input type="text" id="playlistUrl"
                             placeholder="Paste Apple Music, Spotify, or YouTube Playlist URL..." autocomplete="off">
-                        <button id="analyzeBtn" class="analyze-btn">Analyze Taste</button>
+                        <button id="analyzeBtn" class="analyze-btn">Analyze</button>
                     </div>
                     <p style="color: #666; font-size: 0.9rem; margin-top: -1rem; margin-left: 0.5rem;">
                         * Supports public playlists from all major platforms.
@@ -67,6 +81,8 @@
             <section id="tab-artist" class="tab-content">
                 <div class="input-card">
                     <input type="text" id="artistInput" placeholder="Enter an artist name..." autocomplete="off">
+                    <input type="number" id="artistLimit" placeholder="Limit (Optional, e.g. 10)" min="1" max="50" 
+                        style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
                     <button id="artistBtn" class="analyze-btn">Dig Artist</button>
                     <!-- Refresh button moved to results side -->
                 </div>
@@ -78,6 +94,28 @@
                     <input type="text" id="trackInput" placeholder="Enter a track name..." autocomplete="off">
                     <input type="text" id="trackArtistInput" placeholder="Enter artist name (optional)..."
                         autocomplete="off" style="margin-top: 0.5rem;">
+                    
+                    <!-- Advanced Search Options -->
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <p style="color: #aaa; font-size: 0.85rem; margin-bottom: 0.5rem;">Search Filters (Optional)</p>
+                        
+                        <!-- Limit -->
+                        <input type="number" id="trackLimit" placeholder="Limit (e.g. 10)" min="1" max="50" 
+                            style="margin-bottom: 0.5rem;">
+
+                        <!-- Energy -->
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="number" id="energyMin" placeholder="Energy Min (0-1)" step="0.1" min="0" max="1" style="flex: 1;">
+                            <input type="number" id="energyMax" placeholder="Energy Max (0-1)" step="0.1" min="0" max="1" style="flex: 1;">
+                        </div>
+
+                        <!-- Valence -->
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="number" id="valenceMin" placeholder="Valence Min (0-1)" step="0.1" min="0" max="1" style="flex: 1;">
+                            <input type="number" id="valenceMax" placeholder="Valence Max (0-1)" step="0.1" min="0" max="1" style="flex: 1;">
+                        </div>
+                    </div>
+
                     <button id="trackBtn" class="analyze-btn" style="width: 100%; margin-top: 1rem;">Dig Track</button>
                     <!-- Refresh button moved to results side -->
                 </div>
@@ -150,6 +188,10 @@
                         Enter Custom:</label>
                     <input type="text" id="genreInput" placeholder="Enter a genre (e.g. lo-fi, jazz)..."
                         autocomplete="off">
+                    
+                    <input type="number" id="genreLimit" placeholder="Limit (Optional, e.g. 20)" min="1" max="100" 
+                        style="margin-top: 0.5rem;">
+
                     <button id="genreBtn" class="analyze-btn" style="width: 100%; margin-top: 1rem;">Explore
                         Universe</button>
                     <!-- Refresh button moved to results side -->
@@ -251,7 +293,7 @@
         <div id="gemsModal" class="modal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2>💎 My Collected Gems</h2>
+                    <h2>� Export Playlist</h2>
                     <span class="close-modal">&times;</span>
                 </div>
                 <div id="gemsList" class="gems-list">
@@ -308,7 +350,7 @@
         <div id="loginModal" class="modal" style="display: none;">
             <div class="modal-content" style="max-width: 450px;">
                 <div class="modal-header">
-                    <h2 id="loginTitle">Welcome to Music Digging AI! 🎵</h2>
+                    <h2 id="loginTitle">Welcome to Dig Deeper! 🎵</h2>
                 </div>
                 <div style="padding: 1.5rem;">
                     <p style="color: #aaa; margin-bottom: 1rem;" id="loginSubtitle">Login or create an account to get

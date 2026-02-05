@@ -8,7 +8,10 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/playlist")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {
+        "http://localhost:3000",
+        "http://127.0.0.1:3000"
+})
 public class PlaylistController {
 
     private final PlaylistService playlistService;

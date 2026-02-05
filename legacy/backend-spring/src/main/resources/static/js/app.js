@@ -574,6 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const artistBtn = document.getElementById('artistBtn');
     const artistRefreshBtn = document.getElementById('artistRefreshBtn');
     const artistInput = document.getElementById('artistInput');
+    const artistLimit = document.getElementById('artistLimit');
     const artistContainer = document.getElementById('artistResults'); // Wrapper used for switching
     // New Grid ID
     const artistGrid = document.getElementById('artistGrid');
@@ -581,6 +582,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Function to perform Artist Digging
     async function digArtist(reset = false) {
         const artist = artistInput.value.trim();
+        const limit = artistLimit ? artistLimit.value.trim() : '';
+
         if (!artist) return;
 
         try {
@@ -598,13 +601,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const knownTracks = await getKnownTracks();
 
+            const payload = {
+                query: artist,
+                exclude_tracks: knownTracks
+            };
+            if (limit) payload.limit = parseInt(limit, 10);
+
             const res = await fetchWithRetry(`${API_BASE}/dig/artist/recommend`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    query: artist,
-                    exclude_tracks: knownTracks
-                })
+                body: JSON.stringify(payload)
             });
             const data = await res.json();
 
@@ -645,6 +651,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const trackRefreshBtn = document.getElementById('trackRefreshBtn');
     const trackInput = document.getElementById('trackInput');
     const trackArtistInput = document.getElementById('trackArtistInput');
+    
+    // New Inputs
+    const trackLimit = document.getElementById('trackLimit');
+    const energyMin = document.getElementById('energyMin');
+    const energyMax = document.getElementById('energyMax');
+    const valenceMin = document.getElementById('valenceMin');
+    const valenceMax = document.getElementById('valenceMax');
+
     const trackContainer = document.getElementById('trackResults'); // Wrapper
     // New Grid ID
     const trackGrid = document.getElementById('trackGrid');
@@ -652,6 +666,14 @@ document.addEventListener('DOMContentLoaded', () => {
     async function digTrack(reset = false) {
         const query = trackInput.value.trim();
         const artist = trackArtistInput.value.trim();
+        
+        // Read optional params
+        const limit = trackLimit ? trackLimit.value.trim() : '';
+        const eMin = energyMin ? energyMin.value.trim() : '';
+        const eMax = energyMax ? energyMax.value.trim() : '';
+        const vMin = valenceMin ? valenceMin.value.trim() : '';
+        const vMax = valenceMax ? valenceMax.value.trim() : '';
+
         if (!query) return;
 
         try {
@@ -667,6 +689,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (artist) {
                 searchUrl += `&artist=${encodeURIComponent(artist)}`;
             }
+            // Append new params
+            if (limit) searchUrl += `&limit=${encodeURIComponent(limit)}`;
+            if (eMin) searchUrl += `&energy_min=${encodeURIComponent(eMin)}`;
+            if (eMax) searchUrl += `&energy_max=${encodeURIComponent(eMax)}`;
+            if (vMin) searchUrl += `&valence_min=${encodeURIComponent(vMin)}`;
+            if (vMax) searchUrl += `&valence_max=${encodeURIComponent(vMax)}`;
 
             const searchRes = await fetch(searchUrl);
             const searchData = await searchRes.json();
@@ -682,14 +710,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const knownTracks = await getKnownTracks();
 
             // Dig Recommendations
+            const recPayload = {
+                query: bestMatch.name,
+                artist: bestMatch.artist,
+                exclude_tracks: knownTracks
+            };
+            if (limit) recPayload.limit = parseInt(limit, 10);
+
             const recRes = await fetch(`${API_BASE}/dig/track/recommend`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    query: bestMatch.name,
-                    artist: bestMatch.artist,
-                    exclude_tracks: knownTracks
-                })
+                body: JSON.stringify(recPayload)
             });
             const recData = await recRes.json();
 
@@ -730,6 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const genreBtn = document.getElementById('genreBtn');
     const genreRefreshBtn = document.getElementById('genreRefreshBtn');
     const genreInput = document.getElementById('genreInput');
+    const genreLimit = document.getElementById('genreLimit'); // New
     const genreSelector = document.getElementById('genreSelector');
     const genreContainer = document.getElementById('genreContainer');
     const mindMap = document.getElementById('mindMap');
@@ -746,6 +778,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function digGenre(reset = false) {
         const genre = genreInput.value.trim();
+        const limit = genreLimit ? genreLimit.value.trim() : '';
+
         if (!genre) return;
 
         try {
@@ -760,7 +794,9 @@ document.addEventListener('DOMContentLoaded', () => {
             let mapData = null;
             if (!reset) {
                 const userParam = currentUser ? `&user=${encodeURIComponent(currentUser)}` : '';
-                const mapRes = await fetch(`${API_BASE}/dig/genre/map?genre=${encodeURIComponent(genre)}${userParam}`);
+                const limitParam = limit ? `&limit=${encodeURIComponent(limit)}` : '';
+                
+                const mapRes = await fetch(`${API_BASE}/dig/genre/map?genre=${encodeURIComponent(genre)}${userParam}${limitParam}`);
                 if (mapRes.ok) {
                     mapData = await mapRes.json();
                 }
@@ -769,13 +805,17 @@ document.addEventListener('DOMContentLoaded', () => {
             // 2. Get Top Tracks
             const knownTracks = await getKnownTracks();
             const userParam = currentUser ? `?user=${encodeURIComponent(currentUser)}` : '';
+            
+            const payload = {
+                query: genre,
+                exclude_tracks: knownTracks
+            };
+            if (limit) payload.limit = parseInt(limit, 10);
+
             const trackRes = await fetch(`${API_BASE}/dig/genre/tracks${userParam}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    query: genre,
-                    exclude_tracks: knownTracks
-                })
+                body: JSON.stringify(payload)
             });
             const trackData = await trackRes.json();
 

@@ -81,6 +81,8 @@
             <section id="tab-artist" class="tab-content">
                 <div class="input-card">
                     <input type="text" id="artistInput" placeholder="Enter an artist name..." autocomplete="off">
+                    <input type="number" id="artistLimit" placeholder="Limit (Optional, e.g. 10)" min="1" max="50" 
+                        style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
                     <button id="artistBtn" class="analyze-btn">Dig Artist</button>
                     <!-- Refresh button moved to results side -->
                 </div>
@@ -92,6 +94,28 @@
                     <input type="text" id="trackInput" placeholder="Enter a track name..." autocomplete="off">
                     <input type="text" id="trackArtistInput" placeholder="Enter artist name (optional)..."
                         autocomplete="off" style="margin-top: 0.5rem;">
+                    
+                    <!-- Advanced Search Options -->
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <p style="color: #aaa; font-size: 0.85rem; margin-bottom: 0.5rem;">Search Filters (Optional)</p>
+                        
+                        <!-- Limit -->
+                        <input type="number" id="trackLimit" placeholder="Limit (e.g. 10)" min="1" max="50" 
+                            style="margin-bottom: 0.5rem;">
+
+                        <!-- Energy -->
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="number" id="energyMin" placeholder="Energy Min (0-1)" step="0.1" min="0" max="1" style="flex: 1;">
+                            <input type="number" id="energyMax" placeholder="Energy Max (0-1)" step="0.1" min="0" max="1" style="flex: 1;">
+                        </div>
+
+                        <!-- Valence -->
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="number" id="valenceMin" placeholder="Valence Min (0-1)" step="0.1" min="0" max="1" style="flex: 1;">
+                            <input type="number" id="valenceMax" placeholder="Valence Max (0-1)" step="0.1" min="0" max="1" style="flex: 1;">
+                        </div>
+                    </div>
+
                     <button id="trackBtn" class="analyze-btn" style="width: 100%; margin-top: 1rem;">Dig Track</button>
                     <!-- Refresh button moved to results side -->
                 </div>
@@ -164,6 +188,10 @@
                         Enter Custom:</label>
                     <input type="text" id="genreInput" placeholder="Enter a genre (e.g. lo-fi, jazz)..."
                         autocomplete="off">
+                    
+                    <input type="number" id="genreLimit" placeholder="Limit (Optional, e.g. 20)" min="1" max="100" 
+                        style="margin-top: 0.5rem;">
+
                     <button id="genreBtn" class="analyze-btn" style="width: 100%; margin-top: 1rem;">Explore
                         Universe</button>
                     <!-- Refresh button moved to results side -->

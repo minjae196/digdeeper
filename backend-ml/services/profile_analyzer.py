@@ -51,9 +51,35 @@ class ProfileAnalyzer:
             # Let's count occurrence of tags across artists.
             tag_counts.update(filtered_tags[:5]) # Take top 5 tags per artist
             
+        energy_values = []
+        valence_values = []
+        for t in tracks:
+            audio = t.get("audio_features") if isinstance(t, dict) else None
+            energy = None
+            valence = None
+            if isinstance(audio, dict):
+                energy = audio.get("energy")
+                valence = audio.get("valence")
+            if energy is None:
+                energy = t.get("energy") if isinstance(t, dict) else None
+            if valence is None:
+                valence = t.get("valence") if isinstance(t, dict) else None
+            if isinstance(energy, (int, float)):
+                energy_values.append(energy)
+            if isinstance(valence, (int, float)):
+                valence_values.append(valence)
+
+        audio_preferences = None
+        if energy_values or valence_values:
+            audio_preferences = {
+                "energy": sum(energy_values) / len(energy_values) if energy_values else None,
+                "valence": sum(valence_values) / len(valence_values) if valence_values else None,
+            }
+
         return {
             "top_tags": [{"tag": t, "count": c} for t, c in tag_counts.most_common(10)],
-            "top_artists": [{"artist": a, "count": c} for a, c in artist_counts.most_common(10)]
+            "top_artists": [{"artist": a, "count": c} for a, c in artist_counts.most_common(10)],
+            "audio_preferences": audio_preferences,
         }
 
 if __name__ == "__main__":

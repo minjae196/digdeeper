@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5efe6;
+  --foreground: #1c1a18;
+  --surface: #fffaf2;
+  --surface-muted: #efe7db;
+  --accent: #e26a4a;
+  --accent-strong: #b94a32;
+  --ring: rgba(226, 106, 74, 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100%;
+  background:
+    radial-gradient(900px circle at 10% 10%, rgba(255, 235, 210, 0.7), transparent 60%),
+    radial-gradient(1000px circle at 85% 15%, rgba(206, 230, 245, 0.6), transparent 55%),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), "Space Grotesk", sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.font-display {
+  font-family: var(--font-display), "Fraunces", serif;
+}

@@ -199,6 +199,54 @@ document.addEventListener('DOMContentLoaded', () => {
     // Store current recommendations for specific exclusion during refresh
     let currentRecs = [];
 
+    // Helper function for API requests with automatic retry
+    async function fetchWithRetry(url, options = {}, maxRetries = 2) {
+        let lastError;
+
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+            try {
+                console.log(`[API] Attempt ${attempt + 1}/${maxRetries + 1}: ${options.method || 'GET'} ${url}`);
+
+                const response = await fetch(url, {
+                    ...options,
+                    signal: AbortSignal.timeout(30000) // 30 second timeout
+                });
+
+                if (response.ok) {
+                    return response;
+                }
+
+                // If it's a 5xx error, retry
+                if (response.status >= 500 && attempt < maxRetries) {
+                    console.warn(`[API] Server error ${response.status}, retrying in ${Math.pow(2, attempt)}s...`);
+                    lastError = new Error(`Server error: ${response.status}`);
+                    await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+                    continue;
+                }
+
+                // For 4xx errors, don't retry
+                if (response.status >= 400 && response.status < 500) {
+                    throw new Error(`Client error: ${response.status}`);
+                }
+
+                return response;
+            } catch (error) {
+                lastError = error;
+
+                // Retry on network errors
+                if (attempt < maxRetries && (error.name === 'TypeError' || error.name === 'NetworkError' || error.name === 'TimeoutError' || error.name === 'AbortError')) {
+                    console.warn(`[API] Network error, retrying in ${Math.pow(2, attempt)}s... (${error.message})`);
+                    await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+                    continue;
+                }
+
+                throw error;
+            }
+        }
+
+        throw lastError;
+    }
+
     // --- UI Transition Helpers ---
     function switchLayoutToResults(activeResultId) {
         document.body.classList.add('mode-results');
@@ -526,6 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const artistBtn = document.getElementById('artistBtn');
     const artistRefreshBtn = document.getElementById('artistRefreshBtn');
     const artistInput = document.getElementById('artistInput');
+    const artistLimit = document.getElementById('artistLimit');
     const artistContainer = document.getElementById('artistResults'); // Wrapper used for switching
     // New Grid ID
     const artistGrid = document.getElementById('artistGrid');
@@ -533,6 +582,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Function to perform Artist Digging
     async function digArtist(reset = false) {
         const artist = artistInput.value.trim();
+        const limit = artistLimit ? artistLimit.value.trim() : '';
+
         if (!artist) return;
 
         try {
@@ -550,13 +601,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const knownTracks = await getKnownTracks();
 
-            const res = await fetch(`${API_BASE}/dig/artist/recommend`, {
+            const payload = {
+                query: artist,
+                exclude_tracks: knownTracks
+            };
+            if (limit) payload.limit = parseInt(limit, 10);
+
+            const res = await fetchWithRetry(`${API_BASE}/dig/artist/recommend`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    query: artist,
-                    exclude_tracks: knownTracks
-                })
+                body: JSON.stringify(payload)
             });
             const data = await res.json();
 
@@ -597,6 +651,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const trackRefreshBtn = document.getElementById('trackRefreshBtn');
     const trackInput = document.getElementById('trackInput');
     const trackArtistInput = document.getElementById('trackArtistInput');
+    
+    // New Inputs
+    const trackLimit = document.getElementById('trackLimit');
+    const energyMin = document.getElementById('energyMin');
+    const energyMax = document.getElementById('energyMax');
+    const valenceMin = document.getElementById('valenceMin');
+    const valenceMax = document.getElementById('valenceMax');
+
     const trackContainer = document.getElementById('trackResults'); // Wrapper
     // New Grid ID
     const trackGrid = document.getElementById('trackGrid');
@@ -604,6 +666,14 @@ document.addEventListener('DOMContentLoaded', () => {
     async function digTrack(reset = false) {
         const query = trackInput.value.trim();
         const artist = trackArtistInput.value.trim();
+        
+        // Read optional params
+        const limit = trackLimit ? trackLimit.value.trim() : '';
+        const eMin = energyMin ? energyMin.value.trim() : '';
+        const eMax = energyMax ? energyMax.value.trim() : '';
+        const vMin = valenceMin ? valenceMin.value.trim() : '';
+        const vMax = valenceMax ? valenceMax.value.trim() : '';
+
         if (!query) return;
 
         try {
@@ -619,6 +689,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (artist) {
                 searchUrl += `&artist=${encodeURIComponent(artist)}`;
             }
+            // Append new params
+            if (limit) searchUrl += `&limit=${encodeURIComponent(limit)}`;
+            if (eMin) searchUrl += `&energy_min=${encodeURIComponent(eMin)}`;
+            if (eMax) searchUrl += `&energy_max=${encodeURIComponent(eMax)}`;
+            if (vMin) searchUrl += `&valence_min=${encodeURIComponent(vMin)}`;
+            if (vMax) searchUrl += `&valence_max=${encodeURIComponent(vMax)}`;
 
             const searchRes = await fetch(searchUrl);
             const searchData = await searchRes.json();
@@ -634,14 +710,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const knownTracks = await getKnownTracks();
 
             // Dig Recommendations
+            const recPayload = {
+                query: bestMatch.name,
+                artist: bestMatch.artist,
+                exclude_tracks: knownTracks
+            };
+            if (limit) recPayload.limit = parseInt(limit, 10);
+
             const recRes = await fetch(`${API_BASE}/dig/track/recommend`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    query: bestMatch.name,
-                    artist: bestMatch.artist,
-                    exclude_tracks: knownTracks
-                })
+                body: JSON.stringify(recPayload)
             });
             const recData = await recRes.json();
 
@@ -682,6 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const genreBtn = document.getElementById('genreBtn');
     const genreRefreshBtn = document.getElementById('genreRefreshBtn');
     const genreInput = document.getElementById('genreInput');
+    const genreLimit = document.getElementById('genreLimit'); // New
     const genreSelector = document.getElementById('genreSelector');
     const genreContainer = document.getElementById('genreContainer');
     const mindMap = document.getElementById('mindMap');
@@ -698,6 +778,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function digGenre(reset = false) {
         const genre = genreInput.value.trim();
+        const limit = genreLimit ? genreLimit.value.trim() : '';
+
         if (!genre) return;
 
         try {
@@ -712,7 +794,9 @@ document.addEventListener('DOMContentLoaded', () => {
             let mapData = null;
             if (!reset) {
                 const userParam = currentUser ? `&user=${encodeURIComponent(currentUser)}` : '';
-                const mapRes = await fetch(`${API_BASE}/dig/genre/map?genre=${encodeURIComponent(genre)}${userParam}`);
+                const limitParam = limit ? `&limit=${encodeURIComponent(limit)}` : '';
+                
+                const mapRes = await fetch(`${API_BASE}/dig/genre/map?genre=${encodeURIComponent(genre)}${userParam}${limitParam}`);
                 if (mapRes.ok) {
                     mapData = await mapRes.json();
                 }
@@ -721,13 +805,17 @@ document.addEventListener('DOMContentLoaded', () => {
             // 2. Get Top Tracks
             const knownTracks = await getKnownTracks();
             const userParam = currentUser ? `?user=${encodeURIComponent(currentUser)}` : '';
+            
+            const payload = {
+                query: genre,
+                exclude_tracks: knownTracks
+            };
+            if (limit) payload.limit = parseInt(limit, 10);
+
             const trackRes = await fetch(`${API_BASE}/dig/genre/tracks${userParam}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    query: genre,
-                    exclude_tracks: knownTracks
-                })
+                body: JSON.stringify(payload)
             });
             const trackData = await trackRes.json();
 
@@ -925,7 +1013,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const card = document.createElement('div');
             card.className = 'track-card';
 
-            const imgUrl = rec.image || rec.album_cover_url || 'https://via.placeholder.com/300/111/fff?text=No+Image';
+            const imgUrl = rec.image || rec.album_cover_url || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="300"%3E%3Crect fill="%23111" width="300" height="300"/%3E%3Ctext fill="%23fff" font-family="Arial" font-size="20" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3ENo Image%3C/text%3E%3C/svg%3E';
 
             // Image Container
             const imageContainer = document.createElement('div');

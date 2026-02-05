@@ -4,7 +4,7 @@ from config import LASTFM_API_KEY
 class LastFMClient:
     def __init__(self):
         self.api_key = LASTFM_API_KEY
-        self.base_url = "http://ws.audioscrobbler.com/2.0/"
+        self.base_url = "https://ws.audioscrobbler.com/2.0/"
 
     def _make_request(self, method, params):
         params.update({
@@ -89,11 +89,10 @@ class LastFMClient:
         artists = result.get("similarartists", {}).get("artist", [])
         return [{"name": a["name"], "match": a.get("match", 0), "image": a.get("image", [{}])[-1].get("#text", "")} for a in artists]
 
-    def get_similar_tags(self, tag):
+    def get_similar_tags(self, tag, limit=18):
         # Primary: Try tag.getSimilar
         try:
-            # Request 18 similar tags (User requested ~7 more than the previous ~8-10)
-            result = self._make_request("tag.getSimilar", {"tag": tag, "limit": 18})
+            result = self._make_request("tag.getSimilar", {"tag": tag, "limit": limit})
             tags = result.get("similartags", {}).get("tag", [])
             if tags:
                  return [t["name"] for t in tags]
@@ -114,7 +113,7 @@ class LastFMClient:
                     if t.lower() != tag.lower():
                         related_tags.add(t)
             
-            return list(related_tags)[:18]
+            return list(related_tags)[:limit]
         except Exception as e:
             print(f"Error in similar tags fallback: {e}")
             return []

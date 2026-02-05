@@ -51,7 +51,7 @@ public class PlaylistService {
                 .bodyValue(request)
                 .retrieve()
                 .bodyToMono(Dto.AnalyzeResponse.class)
-                .timeout(java.time.Duration.ofSeconds(30))
+                .timeout(java.time.Duration.ofSeconds(120))
                 .block();
     }
 
@@ -143,7 +143,7 @@ public class PlaylistService {
                 .bodyValue(request)
                 .retrieve()
                 .bodyToMono(Dto.AnalyzeResponse.class)
-                .timeout(java.time.Duration.ofSeconds(30))
+                .timeout(java.time.Duration.ofSeconds(120))
                 .block();
     }
 }

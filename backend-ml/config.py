@@ -10,6 +10,15 @@ SPOTIFY_CLIENT_ID = os.getenv('SPOTIFY_CLIENT_ID')
 SPOTIFY_CLIENT_SECRET = os.getenv('SPOTIFY_CLIENT_SECRET')
 SPOTIPY_REDIRECT_URI = os.getenv('SPOTIPY_REDIRECT_URI', 'http://localhost:8080/callback')
 SPOTIPY_SCOPE = 'user-library-read playlist-read-private playlist-modify-public playlist-modify-private'
+CORS_ALLOW_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOW_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000",
+    ).split(",")
+    if origin.strip()
+]
+SPOTIFY_LOGIN_REDIRECT_URL = os.getenv("SPOTIFY_LOGIN_REDIRECT_URL", "http://localhost:8080")
 
 # Validate required environment variables
 if not LASTFM_API_KEY:

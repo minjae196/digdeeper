@@ -1,314 +1,225 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
+import { Play, TrendingUp, Music2, Disc, Layers, RefreshCw, Search, Loader2 } from "lucide-react";
+import { digArtist, digTrack, searchArtist, Track } from "@/lib/api";
 
-import { supabase } from "@/lib/supabaseClient";
+export default function Dashboard() {
+  const [tracks, setTracks] = useState<Track[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchMode, setSearchMode] = useState<"artist" | "track">("artist");
 
-type AuthMode = "sign-in" | "sign-up";
-type OAuthProvider = "google" | "kakao";
-
-const oauthProviders: { label: string; provider: OAuthProvider }[] = [
-  { label: "Google", provider: "google" },
-  { label: "Kakao", provider: "kakao" },
-];
-
-export default function Home() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [initializing, setInitializing] = useState(true);
-  const [authMode, setAuthMode] = useState<AuthMode>("sign-in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [status, setStatus] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [spotifyLinked, setSpotifyLinked] = useState(false);
-  const [spotifyChecking, setSpotifyChecking] = useState(false);
-
+  // Load initial recommendations on mount
   useEffect(() => {
-    let mounted = true;
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) {
-        return;
-      }
-      setSession(data.session);
-      setInitializing(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, currentSession) => {
-      setSession(currentSession);
-    });
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
+    loadInitialRecommendations();
   }, []);
 
-  useEffect(() => {
-    if (!session) {
-      setSpotifyLinked(false);
-      return;
-    }
-
-    setSpotifyChecking(true);
-    supabase
-      .from("spotify_tokens")
-      .select("updated_at")
-      .maybeSingle()
-      .then(({ data }) => {
-        setSpotifyLinked(Boolean(data));
-      })
-      .finally(() => {
-        setSpotifyChecking(false);
-      });
-  }, [session]);
-
-  const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setStatus(null);
-    setBusy(true);
-
-    const redirectTo = `${window.location.origin}/auth/callback`;
-    const result =
-      authMode === "sign-up"
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: { emailRedirectTo: redirectTo },
-          })
-        : await supabase.auth.signInWithPassword({ email, password });
-
-    if (result.error) {
-      setStatus(result.error.message);
-      setBusy(false);
-      return;
-    }
-
-    if (authMode === "sign-up") {
-      setStatus("Check your email to confirm your account.");
-    } else {
-      setStatus("Signed in successfully.");
-    }
-    setBusy(false);
-  };
-
-  const handleOAuth = async (provider: OAuthProvider) => {
-    setStatus(null);
-    const redirectTo = `${window.location.origin}/auth/callback`;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo },
-    });
-
-    if (error) {
-      setStatus(error.message);
-    }
-  };
-
-  const handleSignOut = async () => {
-    setStatus(null);
-    await supabase.auth.signOut();
-  };
-
-  const handleSpotifyConnect = async () => {
-    setStatus(null);
-    if (!session) {
-      setStatus("Please sign in first.");
-      return;
-    }
-
+  const loadInitialRecommendations = async () => {
+    setIsLoading(true);
     try {
-      localStorage.setItem("supabase_access_token", session.access_token);
-      const cookieParts = [
-        `supabase_access_token=${encodeURIComponent(session.access_token)}`,
-        "Path=/",
-        "Max-Age=600",
-        "SameSite=Lax",
-      ];
-      if (window.location.protocol === "https:") {
-        cookieParts.push("Secure");
-      }
-      document.cookie = cookieParts.join("; ");
-      const response = await fetch("/api/spotify/authorize");
-      if (!response.ok) {
-        const payload = await response.json();
-        throw new Error(payload.error || "Failed to start Spotify auth.");
-      }
-      const payload = await response.json();
-      window.location.href = payload.url;
+      // Default: Get recommendations based on a popular artist
+      const result = await digArtist("The Weeknd", [], 6);
+      setTracks(result.tracks || []);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Spotify auth failed.";
-      setStatus(message);
+      console.error("Failed to load recommendations:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSearch = async () => {
+    if (!searchQuery.trim()) return;
+
+    setIsLoading(true);
+    try {
+      if (searchMode === "artist") {
+        const result = await digArtist(searchQuery, [], 6);
+        setTracks(result.tracks || []);
+      } else {
+        const result = await digTrack(searchQuery, "", [], 6);
+        setTracks(result || []);
+      }
+    } catch (error) {
+      console.error("Search failed:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRefresh = () => {
+    if (searchQuery) {
+      handleSearch();
+    } else {
+      loadInitialRecommendations();
     }
   };
 
   return (
-    <div className="min-h-screen">
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-12 md:flex-row md:items-start">
-        <section className="flex-1 space-y-8">
-          <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#b05841]">
-              Dig Deeper
-            </p>
-            <h1 className="font-display text-4xl leading-tight text-[#1f1a16] md:text-5xl">
-              Autonomy-first music digging for curious listeners.
-            </h1>
-            <p className="max-w-xl text-lg text-[#4a3f35]">
-              Discover the hidden layers of your taste. Trace credits, map micro-genres, and
-              own the trail you carve.
-            </p>
+    <div className="p-10 flex flex-col gap-8 text-white min-h-screen">
+      {/* Header */}
+      <header className="flex justify-between items-end">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-4xl font-serif text-[#FFFFFF]">Discover</h1>
+          <p className="text-[#6B6B70] text-sm">
+            Find new music based on artists and tracks you love.
+          </p>
+        </div>
+      </header>
+
+      {/* Search Section */}
+      <section className="flex flex-col gap-4">
+        <div className="flex gap-3">
+          {/* Mode Toggle */}
+          <div className="flex bg-[#111113] rounded-lg border border-[#1F1F23] p-1">
+            <button
+              onClick={() => setSearchMode("artist")}
+              className={`px-4 py-2 rounded-md text-xs font-medium transition-colors ${searchMode === "artist" ? "bg-[#FF5C00] text-white" : "text-[#6B6B70] hover:text-white"
+                }`}
+            >
+              Artist
+            </button>
+            <button
+              onClick={() => setSearchMode("track")}
+              className={`px-4 py-2 rounded-md text-xs font-medium transition-colors ${searchMode === "track" ? "bg-[#FF5C00] text-white" : "text-[#6B6B70] hover:text-white"
+                }`}
+            >
+              Track
+            </button>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {[
-              {
-                title: "Iceberg Vibe",
-                description: "Simple on the surface, deep when you dive into audio, tags, and credits.",
-              },
-              {
-                title: "Rarity Score",
-                description: "Quantify the value of finding what others miss.",
-              },
-              {
-                title: "Explainable Digs",
-                description: "Every recommendation comes with the why, not just the what.",
-              },
-              {
-                title: "Seamless Rabbit Holes",
-                description: "Follow the people behind the music without losing context.",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-[#e5dbcd] bg-white/70 p-5 shadow-sm backdrop-blur"
-              >
-                <h3 className="text-base font-semibold text-[#2a221c]">{item.title}</h3>
-                <p className="mt-2 text-sm text-[#5b4f45]">{item.description}</p>
-              </div>
+          {/* Search Input */}
+          <div className="flex-1 bg-[#111113] border border-[#2A2A2E] rounded-xl flex items-center px-5 gap-3 focus-within:border-[#FF5C00] transition-colors">
+            <Search className="text-[#6B6B70]" size={18} />
+            <input
+              type="text"
+              placeholder={searchMode === "artist" ? "Search artist name..." : "Search track name..."}
+              className="bg-transparent border-none outline-none flex-1 text-sm text-white placeholder-[#4A4A4E]"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+            />
+          </div>
+
+          <button
+            onClick={handleSearch}
+            disabled={isLoading}
+            className="bg-[#FF5C00] hover:bg-[#FF7A33] disabled:opacity-50 text-white px-6 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors"
+          >
+            {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+            Dig
+          </button>
+        </div>
+      </section>
+
+      {/* Metrics Row */}
+      <section className="grid grid-cols-4 gap-4">
+        <StatCard icon={TrendingUp} label="Rarity Score" value="87" sub="+12%" color="text-[#FF5C00]" />
+        <StatCard icon={Music2} label="Tracks Discovered" value={String(tracks.length)} sub="Now" color="text-white" />
+        <StatCard icon={Disc} label="Mode" value={searchMode === "artist" ? "Artist" : "Track"} sub="Active" color="text-white" />
+        <StatCard icon={Layers} label="Status" value={isLoading ? "Loading" : "Ready"} sub="API" color="text-white" />
+      </section>
+
+      {/* Recommended Tracks */}
+      <section className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 flex flex-col gap-6">
+        <div className="flex justify-between items-center">
+          <h2 className="text-xs font-bold text-[#6B6B70] tracking-widest">RECOMMENDED DIGS</h2>
+          <button
+            onClick={handleRefresh}
+            disabled={isLoading}
+            className="flex items-center gap-2 text-[#FF5C00] text-xs hover:underline disabled:opacity-50"
+          >
+            <RefreshCw size={12} className={isLoading ? "animate-spin" : ""} />
+            Refresh
+          </button>
+        </div>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 size={32} className="animate-spin text-[#FF5C00]" />
+          </div>
+        ) : tracks.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 text-[#6B6B70] gap-2">
+            <Music2 size={40} strokeWidth={1} />
+            <p className="text-sm">No tracks yet. Search for an artist or track to start digging!</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {tracks.map((track, idx) => (
+              <TrackCard key={track.id || idx} track={track} rank={String(idx + 1).padStart(2, "0")} />
             ))}
           </div>
-        </section>
+        )}
+      </section>
+    </div>
+  );
+}
 
-        <section className="w-full max-w-md rounded-3xl border border-[#e5dbcd] bg-white/80 p-6 shadow-lg backdrop-blur">
-          <div className="space-y-6">
-            <div>
-              <h2 className="font-display text-2xl text-[#1f1a16]">Sign in to start digging</h2>
-              <p className="mt-2 text-sm text-[#6a5e54]">
-                Use email, Google, or Kakao. Connect Spotify once you&apos;re in.
-              </p>
-            </div>
+// --- Components ---
 
-            {initializing ? (
-              <div className="rounded-2xl border border-dashed border-[#d8ccbe] px-4 py-6 text-sm text-[#6a5e54]">
-                Checking your session...
-              </div>
-            ) : session ? (
-              <div className="space-y-4">
-                <div className="rounded-2xl border border-[#e5dbcd] bg-[#fff7ec] px-4 py-4">
-                  <p className="text-sm text-[#6a5e54]">Signed in as</p>
-                  <p className="text-base font-semibold text-[#1f1a16]">
-                    {session.user.email}
-                  </p>
-                </div>
+function StatCard({ icon: Icon, label, value, sub, color }: any) {
+  return (
+    <div className="bg-[#111113] border border-[#1F1F23] p-5 rounded-xl flex flex-col gap-4 hover:border-[#2A2A2E] transition-colors">
+      <div className="flex justify-between items-start">
+        <div className="p-2 bg-[#1A1A1D] rounded-lg text-[#6B6B70]">
+          <Icon size={20} />
+        </div>
+        <span className="text-xs text-[#6B6B70]">{sub}</span>
+      </div>
+      <div>
+        <div className={`text-2xl font-mono font-medium ${color}`}>{value}</div>
+        <div className="text-[#6B6B70] text-xs mt-1">{label}</div>
+      </div>
+    </div>
+  );
+}
 
-                <button
-                  className="flex w-full items-center justify-center rounded-full bg-[#1f1a16] px-4 py-3 text-sm font-semibold text-white transition hover:bg-black"
-                  onClick={handleSpotifyConnect}
-                >
-                  {spotifyChecking
-                    ? "Checking Spotify..."
-                    : spotifyLinked
-                    ? "Spotify Connected"
-                    : "Connect Spotify"}
-                </button>
+function TrackCard({ track, rank }: { track: Track; rank: string }) {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 
-                <button
-                  className="flex w-full items-center justify-center rounded-full border border-[#d6cabb] px-4 py-3 text-sm font-semibold text-[#1f1a16] transition hover:border-transparent hover:bg-[#f1e7da]"
-                  onClick={handleSignOut}
-                >
-                  Sign out
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="flex rounded-full border border-[#e5dbcd] bg-white">
-                  {([
-                    { id: "sign-in", label: "Sign in" },
-                    { id: "sign-up", label: "Create account" },
-                  ] as const).map((option) => (
-                    <button
-                      key={option.id}
-                      className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                        authMode === option.id
-                          ? "bg-[#1f1a16] text-white"
-                          : "text-[#6a5e54] hover:text-[#1f1a16]"
-                      }`}
-                      onClick={() => setAuthMode(option.id)}
-                      type="button"
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
+  const handlePlay = () => {
+    if (!track.preview_url) return;
 
-                <form className="space-y-3" onSubmit={handleEmailSubmit}>
-                  <div>
-                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6a5e54]">
-                      Email
-                    </label>
-                    <input
-                      className="mt-2 w-full rounded-2xl border border-[#e5dbcd] bg-white px-4 py-3 text-sm text-[#1f1a16] outline-none transition focus:border-[#e26a4a] focus:ring-4 focus:ring-[var(--ring)]"
-                      type="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6a5e54]">
-                      Password
-                    </label>
-                    <input
-                      className="mt-2 w-full rounded-2xl border border-[#e5dbcd] bg-white px-4 py-3 text-sm text-[#1f1a16] outline-none transition focus:border-[#e26a4a] focus:ring-4 focus:ring-[var(--ring)]"
-                      type="password"
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      required
-                    />
-                  </div>
-                  <button
-                    className="flex w-full items-center justify-center rounded-full bg-[#e26a4a] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#c9553a] disabled:opacity-70"
-                    disabled={busy}
-                    type="submit"
-                  >
-                    {busy ? "Working..." : authMode === "sign-up" ? "Create account" : "Sign in"}
-                  </button>
-                </form>
+    if (isPlaying && audio) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      // Stop any other playing audio
+      document.querySelectorAll("audio").forEach((a) => a.pause());
 
-                <div className="space-y-2">
-                  {oauthProviders.map((provider) => (
-                    <button
-                      key={provider.provider}
-                      className="flex w-full items-center justify-center rounded-full border border-[#d6cabb] px-4 py-3 text-sm font-semibold text-[#1f1a16] transition hover:border-transparent hover:bg-[#f1e7da]"
-                      onClick={() => handleOAuth(provider.provider)}
-                      type="button"
-                    >
-                      Continue with {provider.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+      const newAudio = new Audio(track.preview_url);
+      newAudio.play();
+      newAudio.onended = () => setIsPlaying(false);
+      setAudio(newAudio);
+      setIsPlaying(true);
+    }
+  };
 
-            {status ? (
-              <p className="text-sm text-[#7a4a3a]">{status}</p>
-            ) : null}
+  const imageUrl = track.album_cover_url || track.image || "";
+
+  return (
+    <div className="flex items-center gap-4 p-3 rounded-xl bg-[#1A1A1D] hover:bg-[#202023] transition-colors group cursor-pointer border border-transparent hover:border-[#2A2A2E]">
+      <div
+        onClick={handlePlay}
+        className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${track.preview_url ? "cursor-pointer" : "cursor-not-allowed opacity-50"
+          } ${isPlaying ? "bg-[#FF5C00]" : "bg-[#2A2A2E] group-hover:bg-[#FF5C00]"}`}
+        style={imageUrl ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover" } : {}}
+      >
+        {!imageUrl && <Play size={18} fill="currentColor" className="text-white" />}
+        {imageUrl && (
+          <div className="w-full h-full rounded-lg bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <Play size={18} fill="currentColor" className="text-white" />
           </div>
-        </section>
-      </main>
+        )}
+      </div>
+
+      <div className="flex flex-col overflow-hidden flex-1">
+        <span className="text-white text-sm font-medium truncate">{track.name}</span>
+        <span className="text-[#6B6B70] text-xs truncate">{track.artist}</span>
+      </div>
+
+      <span className="text-[#FF5C00] text-xs font-mono">{rank}</span>
     </div>
   );
 }

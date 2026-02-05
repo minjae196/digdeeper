@@ -11,6 +11,78 @@ class Recommender:
         self.previous_ids = set()
         self.recently_recommended = deque(maxlen=3)
 
+    def _normalize_artist_name(self, artist):
+        if isinstance(artist, dict):
+            return artist.get("name", "")
+        return artist
+
+    def _track_id(self, name, artist):
+        return f"{name} - {self._normalize_artist_name(artist)}"
+
+    def _score_candidate(self, track, context=None):
+        tid = self._track_id(track.get("name"), track.get("artist"))
+        base_score = self.bandit.get_score(tid)
+        if not context:
+            return base_score
+
+        preferred_tags = context.get("preferred_tags") if isinstance(context, dict) else None
+        if preferred_tags:
+            tag_set = set(preferred_tags)
+            track_tags = track.get("tags") or []
+            track_tag_names = {
+                t.get("name") if isinstance(t, dict) else t for t in track_tags
+            }
+            overlap = tag_set.intersection(track_tag_names)
+            if overlap:
+                base_score += 0.05 * len(overlap)
+
+        audio_preferences = context.get("audio_preferences") if isinstance(context, dict) else None
+        if isinstance(audio_preferences, dict):
+            target_energy = audio_preferences.get("energy")
+            target_valence = audio_preferences.get("valence")
+            audio = track.get("audio_features") if isinstance(track, dict) else None
+            track_energy = None
+            track_valence = None
+            if isinstance(audio, dict):
+                track_energy = audio.get("energy")
+                track_valence = audio.get("valence")
+            if track_energy is None:
+                track_energy = track.get("energy") if isinstance(track, dict) else None
+            if track_valence is None:
+                track_valence = track.get("valence") if isinstance(track, dict) else None
+            if isinstance(target_energy, (int, float)) and isinstance(track_energy, (int, float)):
+                base_score += 0.1 * (1 - abs(target_energy - track_energy))
+            if isinstance(target_valence, (int, float)) and isinstance(track_valence, (int, float)):
+                base_score += 0.1 * (1 - abs(target_valence - track_valence))
+        return base_score
+
+    def _dedupe_candidates(self, candidates, exclude_ids=None):
+        unique_candidates = []
+        seen = set()
+        if exclude_ids:
+            self.previous_ids.update(exclude_ids)
+
+        for t in candidates:
+            tid = self._track_id(t.get("name"), t.get("artist"))
+            if tid in seen or tid in self.previous_ids:
+                continue
+            seen.add(tid)
+            t["id"] = tid
+            unique_candidates.append(t)
+        return unique_candidates
+
+    def _sample_candidates(self, scored_candidates, limit=15):
+        if len(scored_candidates) <= limit:
+            selected = scored_candidates
+        else:
+            pool_size = max(limit * 3, 50)
+            top_pool = scored_candidates[:pool_size]
+            selected = random.sample(top_pool, limit)
+        selected.sort(key=lambda x: x["score"], reverse=True)
+        self.previous_ids.update(t["id"] for t in selected)
+        self.recently_recommended.extend(t["id"] for t in selected)
+        return selected
+
     def recommend_personal_top(self, top_k=1):
         # 추천 후보군 전체를 다시 수집 (랜덤 or 고정 artist 기반)
         # 또는 이전 사용 이력 기반으로 유사 트랙 수집
@@ -37,7 +109,7 @@ class Recommender:
         # Step 3: 점수 계산
         results = []
         for t in candidates:
-            tid = f"{t['name']} - {t['artist']['name']}"
+            tid = self._track_id(t["name"], t["artist"])
             t["id"] = tid
             t["score"] = self.bandit.get_score(tid)
             results.append(t)
@@ -62,7 +134,7 @@ class Recommender:
 
         unique = []
         for t in tracks:
-            tid = f"{t['name']} - {t['artist']['name']}"
+            tid = self._track_id(t["name"], t["artist"])
             if tid not in seen_ids:
                 t["id"] = tid
                 seen_ids.add(tid)
@@ -70,65 +142,27 @@ class Recommender:
         return unique
 
     # --- Helper: Candidate Scoring & Sampling ---
-    def _rank_and_sample(self, candidates, limit=15):
-        unique_candidates = []
-        seen = set()
-        
-        # 1. Deduplicate & Score
-        for t in candidates:
-            # Create robust ID
-            artist_name = t.get("artist")
-            if isinstance(artist_name, dict): artist_name = artist_name.get("name", "")
-            tid = f"{t['name']} - {artist_name}"
-            
-            if tid in seen or tid in self.previous_ids:
-                continue
-            
-            seen.add(tid)
-            t["id"] = tid
-            
-            # Bandit Score + Random Noise for Variety
-            base_score = self.bandit.get_score(tid)
-            
-            # Penalty for recently recommended (within session)
-            if tid in self.recently_recommended:
-                base_score *= 0.1 # Heavy penalty
-                
-            t["score"] = base_score + random.uniform(-0.05, 0.05)
-            unique_candidates.append(t)
-            
-        # 2. Sort by Score
-        unique_candidates.sort(key=lambda x: x["score"], reverse=True)
-        
-        # 3. Weighted/Random Sampling from Top N
-        # Take Top 50 (or 3x limit) to maintain quality, then sample 'limit' from them to ensure variety.
-        pool_size = max(limit * 3, 50)
-        top_pool = unique_candidates[:pool_size]
-        
-        if len(top_pool) <= limit:
-            selected = top_pool
-        else:
-            # Weighted random selection based on score? 
-            # Or just simple random sample from the top tier? 
-            # Simple random from top tier is safer for variety.
-            selected = random.sample(top_pool, limit)
-            
-        # Sort selected by score again for display (best first)
-        selected.sort(key=lambda x: x["score"], reverse=True)
-        
-        # Update History
-        self.previous_ids.update(t["id"] for t in selected)
-        self.recently_recommended.extend(t["id"] for t in selected)
-        
-        return selected
+    def _rank_and_sample(self, candidates, limit=15, context=None):
+        unique_candidates = self._dedupe_candidates(candidates)
 
-    def recommend_artist_focus(self, artist_name, limit=15, exclude_ids=None):
+        for t in unique_candidates:
+            base_score = self._score_candidate(t, context)
+            tid = t["id"]
+            if tid in self.recently_recommended:
+                base_score *= 0.1
+            t["score"] = base_score + random.uniform(-0.05, 0.05)
+
+        unique_candidates.sort(key=lambda x: x["score"], reverse=True)
+        return self._sample_candidates(unique_candidates, limit)
+
+    def recommend_artist_focus(self, artist_name, limit=15, exclude_ids=None, context=None):
         """
         Artist Digging:
         - Top Tracks from Artist (Top 50 -> Sample 3)
         - Similar Artists -> Top Tracks (5 Artists * 20 Tracks -> Sample rest)
         """
-        if exclude_ids: self.previous_ids.update(exclude_ids)
+        if exclude_ids:
+            self.previous_ids.update(exclude_ids)
         
         candidates = []
         
@@ -147,14 +181,15 @@ class Recommender:
             sim_tracks = self.lastfm.get_top_tracks_by_artist(sim["name"], limit=20)
             candidates.extend(sim_tracks)
             
-        return self._rank_and_sample(candidates, limit)
+        return self._rank_and_sample(candidates, limit, context)
 
-    def recommend_track_focus(self, track_name, artist_name, limit=15, exclude_ids=None):
+    def recommend_track_focus(self, track_name, artist_name, limit=15, exclude_ids=None, context=None):
         """
         Track Digging:
         - Similar Tracks (Get 100 -> Sample limit)
         """
-        if exclude_ids: self.previous_ids.update(exclude_ids)
+        if exclude_ids:
+            self.previous_ids.update(exclude_ids)
         
         # Fetch HUGE pool of similar tracks
         candidates = self.lastfm.get_similar_tracks(track_name, artist_name, limit=100)
@@ -163,27 +198,38 @@ class Recommender:
         if len(candidates) < limit * 2:
              candidates.extend(self.lastfm.get_top_tracks_by_artist(artist_name, limit=50))
              
-        return self._rank_and_sample(candidates, limit)
+        return self._rank_and_sample(candidates, limit, context)
 
-    def recommend_genre_focus(self, genre, limit=15, exclude_ids=None):
+    def recommend_genre_focus(self, genre, limit=15, exclude_ids=None, context=None):
         """
         Genre Digging:
         - Top Tracks for Tag (Get 100 -> Sample limit)
         """
-        if exclude_ids: self.previous_ids.update(exclude_ids)
+        if exclude_ids:
+            self.previous_ids.update(exclude_ids)
         
         candidates = self.lastfm.get_top_tracks_by_tag(genre, limit=100)
         
-        return self._rank_and_sample(candidates, limit)
+        return self._rank_and_sample(candidates, limit, context)
 
-    def recommend_from_profile(self, profile_data, limit=15, exclude_ids=None):
+    def recommend_from_profile(self, profile_data, limit=15, exclude_ids=None, context=None):
         """
         Personalized Digging (My Taste)
         """
-        if exclude_ids: self.previous_ids.update(exclude_ids)
-            
+        candidates = self.collect_profile_candidates(profile_data)
+        preferred_tags = [t.get("tag") for t in profile_data.get("top_tags", []) if isinstance(t, dict)]
+        return self.rank_candidates(
+            candidates,
+            limit,
+            exclude_ids,
+            {
+                "preferred_tags": preferred_tags,
+                "audio_preferences": profile_data.get("audio_preferences"),
+            },
+        )
+
+    def collect_profile_candidates(self, profile_data):
         candidates = []
-        seen_ids = set()
 
         # 1. Artist-based (Top 10 Artists -> Top 10 Tracks each)
         top_artists = profile_data.get("top_artists", [])[:10]
@@ -199,7 +245,12 @@ class Recommender:
             tracks = self.lastfm.get_top_tracks_by_tag(tag, limit=20)
             candidates.extend(tracks)
 
-        return self._rank_and_sample(candidates, limit)
+        return candidates
+
+    def rank_candidates(self, candidates, limit=15, exclude_ids=None, context=None):
+        if exclude_ids:
+            self.previous_ids.update(exclude_ids)
+        return self._rank_and_sample(candidates, limit, context)
 
     def recommend_bulk(self, mode, track_name="", artist_name="", tag="", limit=15):
         # Legacy / Generic wrapper just in case
