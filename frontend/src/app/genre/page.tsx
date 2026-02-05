@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, ChevronRight, Play, Users, Disc, Loader2, RefreshCw } from "lucide-react";
+import { Search, ChevronRight, Play, Pause, Users, Disc, Loader2, RefreshCw } from "lucide-react";
 import { getGenreMap, getGenreTracks, Track, GenreNode } from "@/lib/api";
+import { useAudioPlayer } from "@/context/AudioPlayerContext";
 
 export default function GenrePage() {
     const [searchQuery, setSearchQuery] = useState("");
@@ -206,39 +207,60 @@ export default function GenrePage() {
 // --- Components ---
 
 function GenreTrackItem({ track }: { track: Track }) {
-    const [isPlaying, setIsPlaying] = useState(false);
+    const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
+
+    const isCurrentTrack = currentTrack?.name === track.name && currentTrack?.artist === track.artist;
+    const isThisPlaying = isCurrentTrack && isPlaying;
 
     const handlePlay = () => {
         if (!track.preview_url) return;
 
-        document.querySelectorAll("audio").forEach((a) => a.pause());
-
-        if (isPlaying) {
-            setIsPlaying(false);
+        if (isCurrentTrack) {
+            if (isPlaying) {
+                pause();
+            } else {
+                resume();
+            }
         } else {
-            const audio = new Audio(track.preview_url);
-            audio.play();
-            audio.onended = () => setIsPlaying(false);
-            setIsPlaying(true);
+            play({
+                id: track.id,
+                name: track.name,
+                artist: track.artist,
+                preview_url: track.preview_url,
+                album_cover_url: track.album_cover_url || track.image,
+            });
         }
     };
 
     return (
-        <div className="flex items-center justify-between p-3 rounded-lg bg-[#1A1A1D] hover:bg-[#202023] group cursor-pointer border border-transparent hover:border-[#2A2A2E] transition-all">
+        <div className={`flex items-center justify-between p-3 rounded-lg group cursor-pointer border transition-all ${isCurrentTrack
+                ? "bg-[#FF5C00]/10 border-[#FF5C00]/30"
+                : "bg-[#1A1A1D] hover:bg-[#202023] border-transparent hover:border-[#2A2A2E]"
+            }`}>
             <div className="flex items-center gap-3">
                 <div
                     onClick={handlePlay}
-                    className={`w-9 h-9 rounded flex items-center justify-center transition-colors cursor-pointer ${isPlaying ? "bg-[#FF5C00] text-white" : "bg-[#2A2A2E] group-hover:bg-[#FF5C00] group-hover:text-white text-[#6B6B70]"
+                    className={`w-9 h-9 rounded flex items-center justify-center transition-colors cursor-pointer ${isThisPlaying ? "bg-[#FF5C00] text-white" : "bg-[#2A2A2E] group-hover:bg-[#FF5C00] group-hover:text-white text-[#6B6B70]"
                         } ${!track.preview_url && "opacity-50 cursor-not-allowed"}`}
                 >
-                    <Play size={14} fill="currentColor" />
+                    {isThisPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
                 </div>
                 <div className="flex flex-col">
-                    <span className="text-white text-sm font-medium line-clamp-1">{track.name}</span>
+                    <span className={`text-sm font-medium line-clamp-1 ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>{track.name}</span>
                     <span className="text-[#6B6B70] text-[11px] line-clamp-1">{track.artist}</span>
                 </div>
             </div>
-            <ChevronRight size={14} className="text-[#6B6B70] opacity-0 group-hover:opacity-100 transition-opacity" />
+
+            <div className="flex items-center gap-2">
+                {isThisPlaying && (
+                    <div className="flex gap-0.5">
+                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                        <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                    </div>
+                )}
+                <ChevronRight size={14} className={`transition-opacity ${isCurrentTrack ? "opacity-100 text-[#FF5C00]" : "text-[#6B6B70] opacity-0 group-hover:opacity-100"}`} />
+            </div>
         </div>
     );
 }

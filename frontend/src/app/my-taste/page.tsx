@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RefreshCw, User, Gem, Activity, Zap, Mic2, Disc, Play, Loader2 } from "lucide-react";
+import { RefreshCw, User, Gem, Activity, Zap, Mic2, Disc, Play, Pause, Loader2 } from "lucide-react";
 import { digArtist, Track } from "@/lib/api";
+import { useAudioPlayer } from "@/context/AudioPlayerContext";
 
 // Note: My Taste page currently shows mock profile data
 // TODO: Implement user profile storage and retrieval from backend
@@ -225,20 +226,28 @@ function TraitBar({ label, value, color }: { label: string; value: number; color
 }
 
 function AlbumCard({ track }: { track: Track }) {
-    const [isPlaying, setIsPlaying] = useState(false);
+    const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
+
+    const isCurrentTrack = currentTrack?.name === track.name && currentTrack?.artist === track.artist;
+    const isThisPlaying = isCurrentTrack && isPlaying;
 
     const handlePlay = () => {
         if (!track.preview_url) return;
 
-        document.querySelectorAll("audio").forEach((a) => a.pause());
-
-        if (isPlaying) {
-            setIsPlaying(false);
+        if (isCurrentTrack) {
+            if (isPlaying) {
+                pause();
+            } else {
+                resume();
+            }
         } else {
-            const audio = new Audio(track.preview_url);
-            audio.play();
-            audio.onended = () => setIsPlaying(false);
-            setIsPlaying(true);
+            play({
+                id: track.id,
+                name: track.name,
+                artist: track.artist,
+                preview_url: track.preview_url,
+                album_cover_url: track.album_cover_url || track.image,
+            });
         }
     };
 
@@ -247,19 +256,31 @@ function AlbumCard({ track }: { track: Track }) {
     return (
         <div className="flex flex-col gap-3 min-w-[140px] group cursor-pointer" onClick={handlePlay}>
             <div
-                className="w-full aspect-square bg-[#2A2A2E] rounded-lg flex items-center justify-center text-[#6B6B70] group-hover:bg-[#3A3A3E] transition-colors relative overflow-hidden"
-                style={imageUrl ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover" } : {}}
+                className={`w-full aspect-square rounded-lg flex items-center justify-center transition-colors relative overflow-hidden ${isCurrentTrack ? "ring-2 ring-[#FF5C00]" : ""
+                    }`}
+                style={imageUrl ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover" } : { backgroundColor: "#2A2A2E" }}
             >
-                {!imageUrl && <Disc size={32} />}
+                {!imageUrl && <Disc size={32} className="text-[#6B6B70]" />}
                 <div
-                    className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${isPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                    className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                         }`}
                 >
-                    <Play fill="white" className="text-white" size={24} />
+                    {isThisPlaying ? (
+                        <div className="flex flex-col items-center gap-1">
+                            <Pause fill="white" className="text-white" size={24} />
+                            <div className="flex gap-0.5">
+                                <span className="w-0.5 h-3 bg-white rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                                <span className="w-0.5 h-3 bg-white rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                                <span className="w-0.5 h-3 bg-white rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                            </div>
+                        </div>
+                    ) : (
+                        <Play fill="white" className="text-white" size={24} />
+                    )}
                 </div>
             </div>
             <div className="flex flex-col px-1">
-                <span className="text-white text-sm font-medium truncate">{track.name}</span>
+                <span className={`text-sm font-medium truncate ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>{track.name}</span>
                 <span className="text-[#6B6B70] text-[11px] truncate">{track.artist}</span>
             </div>
         </div>

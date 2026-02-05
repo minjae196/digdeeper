@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Play, TrendingUp, Music2, Disc, Layers, RefreshCw, Search, Loader2 } from "lucide-react";
-import { digArtist, digTrack, searchArtist, Track } from "@/lib/api";
+import { Play, Pause, TrendingUp, Music2, Disc, Layers, RefreshCw, Search, Loader2 } from "lucide-react";
+import { digArtist, digTrack, Track } from "@/lib/api";
+import { useAudioPlayer, CurrentTrack } from "@/context/AudioPlayerContext";
 
 export default function Dashboard() {
   const [tracks, setTracks] = useState<Track[]>([]);
@@ -18,7 +19,6 @@ export default function Dashboard() {
   const loadInitialRecommendations = async () => {
     setIsLoading(true);
     try {
-      // Default: Get recommendations based on a popular artist
       const result = await digArtist("The Weeknd", [], 6);
       setTracks(result.tracks || []);
     } catch (error) {
@@ -175,51 +175,82 @@ function StatCard({ icon: Icon, label, value, sub, color }: any) {
 }
 
 function TrackCard({ track, rank }: { track: Track; rank: string }) {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
+  const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
+
+  const isCurrentTrack = currentTrack?.name === track.name && currentTrack?.artist === track.artist;
+  const isThisPlaying = isCurrentTrack && isPlaying;
 
   const handlePlay = () => {
     if (!track.preview_url) return;
 
-    if (isPlaying && audio) {
-      audio.pause();
-      setIsPlaying(false);
+    if (isCurrentTrack) {
+      if (isPlaying) {
+        pause();
+      } else {
+        resume();
+      }
     } else {
-      // Stop any other playing audio
-      document.querySelectorAll("audio").forEach((a) => a.pause());
-
-      const newAudio = new Audio(track.preview_url);
-      newAudio.play();
-      newAudio.onended = () => setIsPlaying(false);
-      setAudio(newAudio);
-      setIsPlaying(true);
+      play({
+        id: track.id,
+        name: track.name,
+        artist: track.artist,
+        preview_url: track.preview_url,
+        album_cover_url: track.album_cover_url || track.image,
+      });
     }
   };
 
   const imageUrl = track.album_cover_url || track.image || "";
 
   return (
-    <div className="flex items-center gap-4 p-3 rounded-xl bg-[#1A1A1D] hover:bg-[#202023] transition-colors group cursor-pointer border border-transparent hover:border-[#2A2A2E]">
+    <div
+      className={`flex items-center gap-4 p-3 rounded-xl transition-colors group cursor-pointer border ${isCurrentTrack
+          ? "bg-[#FF5C00]/10 border-[#FF5C00]/30"
+          : "bg-[#1A1A1D] hover:bg-[#202023] border-transparent hover:border-[#2A2A2E]"
+        }`}
+    >
       <div
         onClick={handlePlay}
-        className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${track.preview_url ? "cursor-pointer" : "cursor-not-allowed opacity-50"
-          } ${isPlaying ? "bg-[#FF5C00]" : "bg-[#2A2A2E] group-hover:bg-[#FF5C00]"}`}
+        className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors relative overflow-hidden ${track.preview_url ? "cursor-pointer" : "cursor-not-allowed opacity-50"
+          } ${isThisPlaying ? "bg-[#FF5C00]" : "bg-[#2A2A2E] group-hover:bg-[#FF5C00]"}`}
         style={imageUrl ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover" } : {}}
       >
-        {!imageUrl && <Play size={18} fill="currentColor" className="text-white" />}
         {imageUrl && (
-          <div className="w-full h-full rounded-lg bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-            <Play size={18} fill="currentColor" className="text-white" />
+          <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            }`}>
+            {isThisPlaying ? (
+              <Pause size={18} fill="currentColor" className="text-white" />
+            ) : (
+              <Play size={18} fill="currentColor" className="text-white" />
+            )}
           </div>
+        )}
+        {!imageUrl && (
+          isThisPlaying ? (
+            <Pause size={18} fill="currentColor" className="text-white" />
+          ) : (
+            <Play size={18} fill="currentColor" className="text-white" />
+          )
         )}
       </div>
 
       <div className="flex flex-col overflow-hidden flex-1">
-        <span className="text-white text-sm font-medium truncate">{track.name}</span>
+        <span className={`text-sm font-medium truncate ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>
+          {track.name}
+        </span>
         <span className="text-[#6B6B70] text-xs truncate">{track.artist}</span>
       </div>
 
-      <span className="text-[#FF5C00] text-xs font-mono">{rank}</span>
+      <div className="flex items-center gap-2">
+        {isThisPlaying && (
+          <div className="flex gap-0.5">
+            <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+            <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+            <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+          </div>
+        )}
+        <span className={`text-xs font-mono ${isCurrentTrack ? "text-[#FF5C00]" : "text-[#6B6B70]"}`}>{rank}</span>
+      </div>
     </div>
   );
 }
