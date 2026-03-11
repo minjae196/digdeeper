@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
+import GlobalPlayer from "@/components/GlobalPlayer";
+import MobileHeader from "@/components/MobileHeader";
 import Sidebar from "@/components/Sidebar";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-});
+import { AudioPlayerProvider } from "@/context/AudioPlayerContext";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dig Deeper - Music Discovery",
-  description: "Discover new music based on your taste",
+  title: "Dig Deeper | Music Discovery Studio",
+  description:
+    "Discover, branch, and export taste-based music recommendations with Dig Deeper.",
 };
 
 export default function RootLayout({
@@ -24,12 +17,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${jetbrainsMono.variable} antialiased bg-[#0A0A0B] text-white`}>
-        <div className="flex min-h-screen">
-          <Sidebar />
-          <main className="flex-1 ml-64">{children}</main>
-        </div>
+    <html lang="en" className="h-full">
+      <body
+        className="min-h-screen bg-[var(--canvas)] font-body text-[var(--text-main)] antialiased"
+      >
+        <AudioPlayerProvider>
+          <div className="relative flex min-h-screen">
+            <Sidebar />
+            <div className="min-h-screen flex-1 lg:pl-[292px]">
+              <MobileHeader />
+              <main className="min-h-[calc(100vh-58px)] pb-44 lg:min-h-screen lg:pb-36">
+                {children}
+              </main>
+            </div>
+          </div>
+          <GlobalPlayer />
+        </AudioPlayerProvider>
       </body>
     </html>
   );

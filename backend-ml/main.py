@@ -1,22 +1,34 @@
-from fastapi import FastAPI, HTTPException
+import os
+
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from typing import Literal
 from lastfm_client import LastFMClient
 from recommender import Recommender
 from bandit.thompson_sampling import ThompsonSampling
 from spotify_player import search_track_on_spotify
 from config import (
     CORS_ALLOW_ORIGINS,
+    CORS_ALLOW_ORIGIN_REGEX,
     SPOTIFY_CLIENT_ID,
     SPOTIFY_CLIENT_SECRET,
-    SPOTIFY_LOGIN_REDIRECT_URL,
     SPOTIPY_REDIRECT_URI,
     SPOTIPY_SCOPE,
 )
 from spotify_auth import SpotifyAuthManager
 from supabase_client import get_supabase_client
+from services.dig_engine import DigEngine
 
 MAX_TRACKS_PER_JOB = 100
+ML_INTERNAL_API_KEY = os.getenv("ML_INTERNAL_API_KEY")
+
+
+def require_internal_api_key(x_internal_api_key: str | None = Header(default=None)) -> None:
+    if not ML_INTERNAL_API_KEY:
+        return
+    if x_internal_api_key != ML_INTERNAL_API_KEY:
+        raise HTTPException(status_code=401, detail="Invalid internal API key")
 
 # Initialize Auth Manager (needed for Spotify Search)
 spotify_auth_manager = SpotifyAuthManager(
@@ -32,6 +44,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ALLOW_ORIGINS,
+    allow_origin_regex=CORS_ALLOW_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -101,23 +114,34 @@ def get_recommendations(request: RecommendRequest):
         )
         
         # 2. Enrich with Spotify Data
-        # Use provided token or fall back to internal auth (simple logic for now)
+        # User token is optional here; if missing, use app-scoped client credentials only.
         token = request.spotify_access_token
         if not token:
-            # Try to get internal token (might fail if no user login happened on this server)
-             token = spotify_auth_manager.get_access_token()
+            token = spotify_auth_manager.get_client_credentials_token()
 
         results = []
         for track in lastfm_tracks:
             # Map Last.fm track to Spotify 
             s_info = search_track_on_spotify(track['name'], track['artist']['name'], access_token=token)
             if s_info:
+                 preview_url = s_info.get("preview_url")
+                 deezer_match = None
+                 if not preview_url:
+                     preview_url, deezer_match = _resolve_preview_with_fallback(
+                         s_info["name"],
+                         s_info["artists"][0]["name"],
+                         (s_info.get("album") or {}).get("name"),
+                     )
+                 album_cover_url = s_info['album']['images'][0]['url'] if s_info['album']['images'] else None
+                 if not album_cover_url and deezer_match:
+                     album_cover_url = deezer_match.get("album_cover_url")
                  results.append({
                      "id": s_info['id'],
                      "name": s_info['name'],
                      "artist": s_info['artists'][0]['name'],
-                     "preview_url": s_info.get('preview_url'),
-                     "album_cover_url": s_info['album']['images'][0]['url'] if s_info['album']['images'] else None,
+                     "preview_url": preview_url,
+                     "album_cover_url": album_cover_url,
+                     "popularity": s_info.get("popularity"),
                      "score": track.get('score', 0.0)
                  })
         
@@ -138,19 +162,28 @@ def give_feedback(request: FeedbackRequest):
 
 @app.post("/reset")
 def reset_bandit():
-    import os
-    if os.path.exists("bandit_state.json"):
+    instances = get_user_instance("default")
+    state_file = getattr(instances.get("bandit"), "state_file", "bandit_state.json")
+
+    if os.path.exists(state_file):
+        try:
+            os.remove(state_file)
+        except Exception as e:
+            print(f"Error removing state file: {e}")
+
+    # Cleanup legacy filename if it exists.
+    if state_file != "bandit_state.json" and os.path.exists("bandit_state.json"):
         try:
             os.remove("bandit_state.json")
         except Exception as e:
-            print(f"Error removing state file: {e}")
-    instances = get_user_instance("default")
+            print(f"Error removing legacy state file: {e}")
+
     instances["bandit"] = ThompsonSampling(user="default")
     instances["recommender"] = Recommender(lastfm_client, instances["bandit"])
     return {"message": "Bandit model reset"}
 
 @app.post("/analysis/playlist-xray")
-async def analyze_playlist_xray(request: XrayRequest):
+async def analyze_playlist_xray(request: XrayRequest, _: None = Depends(require_internal_api_key)):
     payload = [track.model_dump() for track in request.tracks]
     supabase = get_supabase_client()
     if supabase is None:
@@ -182,7 +215,7 @@ async def analyze_playlist_xray(request: XrayRequest):
 
 
 @app.get("/analysis/playlist-xray/{job_id}")
-def get_playlist_xray_status(job_id: str):
+def get_playlist_xray_status(job_id: str, _: None = Depends(require_internal_api_key)):
     supabase = get_supabase_client()
     if supabase is None:
         raise HTTPException(status_code=500, detail="SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY/ANON_KEY are required")
@@ -195,7 +228,7 @@ def get_playlist_xray_status(job_id: str):
 
 
 @app.get("/analysis/health")
-def analysis_health():
+def analysis_health(_: None = Depends(require_internal_api_key)):
     supabase = get_supabase_client()
     if supabase is None:
         raise HTTPException(status_code=500, detail="SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY/ANON_KEY are required")
@@ -321,42 +354,376 @@ from services.apple_scraper import scrape_apple_music_playlist
 from services.youtube_importer import import_youtube_playlist
 from services.spotify_importer import import_spotify_playlist
 from services.itunes_service import get_itunes_preview
+from services.deezer_service import get_deezer_track_metadata
+from services.url_safety import validate_import_url
 
 class ImportRequest(BaseModel):
     url: str
+    max_tracks: int | None = None
+    enrich_metadata: bool = False
+    enrich_limit: int | None = None
 
 class SpotifyExportRequest(BaseModel):
     token: str
     track_ids: list[str]
 
+
+class ResolveTrackRequest(BaseModel):
+    name: str
+    artist: str | None = None
+    album: str | None = None
+
+
+def _is_unknown_artist(artist: str | None) -> bool:
+    if not artist:
+        return True
+    normalized = artist.strip().lower()
+    return normalized in {"unknown artist", "unknown", "n/a", "none"}
+
+
+def _extract_track_artist(track: dict) -> str:
+    artist = track.get("artist")
+    if isinstance(artist, dict):
+        name = artist.get("name")
+        if isinstance(name, str) and name.strip():
+            return name.strip()
+    elif isinstance(artist, str) and artist.strip():
+        return artist.strip()
+
+    artists = track.get("artists")
+    if isinstance(artists, list) and artists:
+        first = artists[0]
+        if isinstance(first, dict):
+            name = first.get("name")
+            if isinstance(name, str) and name.strip():
+                return name.strip()
+        elif isinstance(first, str) and first.strip():
+            return first.strip()
+
+    artist_name = track.get("artistName")
+    if isinstance(artist_name, str) and artist_name.strip():
+        return artist_name.strip()
+
+    return "Unknown Artist"
+
+
+def _extract_track_cover(track: dict) -> str | None:
+    for key in ("album_cover_url", "image", "cover_url"):
+        value = track.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+
+    album = track.get("album")
+    if isinstance(album, dict):
+        images = album.get("images")
+        if isinstance(images, list) and images:
+            first_image = images[0]
+            if isinstance(first_image, dict):
+                image_url = first_image.get("url")
+                if isinstance(image_url, str) and image_url.strip():
+                    return image_url.strip()
+        for key in ("image", "artworkUrl100", "artworkUrl60"):
+            value = album.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+
+    thumbnails = track.get("thumbnails")
+    if isinstance(thumbnails, list):
+        for item in reversed(thumbnails):
+            if isinstance(item, dict):
+                url = item.get("url")
+                if isinstance(url, str) and url.strip():
+                    return url.strip()
+
+    lastfm_images = track.get("image")
+    if isinstance(lastfm_images, list):
+        for item in reversed(lastfm_images):
+            if isinstance(item, dict):
+                url = item.get("#text") or item.get("url")
+                if isinstance(url, str) and url.strip():
+                    return url.strip()
+
+    return None
+
+
+def _normalize_import_track(track: dict) -> dict:
+    title = track.get("name") or track.get("title") or "Unknown Title"
+    album = track.get("album")
+    if isinstance(album, dict):
+        album = album.get("name")
+    if not isinstance(album, str) or not album.strip():
+        album = "Unknown Album"
+
+    cover = _extract_track_cover(track)
+
+    normalized = {
+        "id": track.get("id") or track.get("spotify_id"),
+        "name": str(title),
+        "artist": _extract_track_artist(track),
+        "album": album,
+        "preview_url": track.get("preview_url"),
+        "album_cover_url": cover,
+        "image": cover,
+        "popularity": track.get("popularity"),
+    }
+
+    if normalized["album_cover_url"] is None and isinstance(track.get("album_cover_url"), str):
+        normalized["album_cover_url"] = track.get("album_cover_url")
+    if normalized["image"] is None and isinstance(track.get("image"), str):
+        normalized["image"] = track.get("image")
+
+    return normalized
+
+
+def _merge_spotify_track(track: dict, spotify_track: dict, preserve_source_identity: bool = False) -> dict:
+    album = spotify_track.get("album") or {}
+    images = album.get("images") or []
+    cover = images[0].get("url") if images and isinstance(images[0], dict) else None
+    artists = spotify_track.get("artists") or []
+    spotify_artist = artists[0].get("name") if artists and isinstance(artists[0], dict) else None
+
+    merged = track.copy()
+    merged["id"] = spotify_track.get("id") or merged.get("id")
+
+    if preserve_source_identity:
+        if not merged.get("name"):
+            merged["name"] = spotify_track.get("name") or merged.get("name")
+        if _is_unknown_artist(merged.get("artist")) and spotify_artist:
+            merged["artist"] = spotify_artist
+        if not merged.get("album") or merged.get("album") == "Unknown Album":
+            merged["album"] = album.get("name") or merged.get("album")
+    else:
+        merged["name"] = spotify_track.get("name") or merged.get("name")
+        merged["artist"] = spotify_artist or merged.get("artist") or "Unknown Artist"
+        merged["album"] = album.get("name") or merged.get("album")
+
+    merged["preview_url"] = spotify_track.get("preview_url") or merged.get("preview_url")
+    merged["popularity"] = spotify_track.get("popularity")
+    if cover:
+        merged["album_cover_url"] = cover
+        merged["image"] = cover
+    return merged
+
+
+def _normalize_import_tracks(
+    tracks: list[dict],
+    *,
+    enrich_metadata: bool = False,
+    enrich_limit: int = 0,
+) -> list[dict]:
+    remaining_enrich = max(0, enrich_limit)
+    token = (
+        spotify_auth_manager.get_client_credentials_token()
+        if enrich_metadata and remaining_enrich > 0
+        else None
+    )
+    normalized_tracks: list[dict] = []
+
+    for track in tracks:
+        if not isinstance(track, dict):
+            continue
+        normalized = _normalize_import_track(track)
+
+        # Import list에서는 artist/cover가 없는 항목만 선별적으로 보강한다.
+        artist_for_search = normalized.get("artist")
+        has_known_artist = not _is_unknown_artist(artist_for_search)
+        needs_metadata = (not normalized.get("album_cover_url")) or (not normalized.get("preview_url"))
+        if (
+            needs_metadata
+            and token
+            and remaining_enrich > 0
+            and normalized.get("name")
+            and has_known_artist
+        ):
+            spotify_track = search_track_on_spotify(
+                normalized["name"],
+                artist_for_search,
+                normalized.get("album"),
+                access_token=token,
+                min_track_similarity=0.78,
+                min_artist_similarity=0.72,
+                min_album_similarity=0.35,
+                min_combined_similarity=0.80,
+                strict_version_match=True,
+            )
+            if spotify_track:
+                normalized = _merge_spotify_track(normalized, spotify_track, preserve_source_identity=True)
+            remaining_enrich -= 1
+
+        if not normalized.get("image") and normalized.get("album_cover_url"):
+            normalized["image"] = normalized["album_cover_url"]
+        if not normalized.get("album_cover_url") and normalized.get("image"):
+            normalized["album_cover_url"] = normalized["image"]
+
+        normalized_tracks.append(normalized)
+
+    return normalized_tracks
+
+
+def _resolve_track_metadata(track_name: str, artist_name: str | None, album_name: str | None = None) -> dict:
+    token = spotify_auth_manager.get_client_credentials_token()
+    resolved = {
+        "id": None,
+        "name": track_name,
+        "artist": artist_name or "Unknown Artist",
+        "album": album_name or "Unknown Album",
+        "preview_url": None,
+        "album_cover_url": None,
+        "image": None,
+        "popularity": None,
+    }
+
+    artist_for_search = None if _is_unknown_artist(artist_name) else artist_name
+    spotify_track = None
+    if token and track_name and artist_for_search:
+        spotify_track = search_track_on_spotify(
+            track_name,
+            artist_for_search,
+            album_name,
+            access_token=token,
+            min_track_similarity=0.78,
+            min_artist_similarity=0.72,
+            min_album_similarity=0.35,
+            min_combined_similarity=0.80,
+            strict_version_match=True,
+        )
+
+    if spotify_track:
+        resolved = _merge_spotify_track(resolved, spotify_track, preserve_source_identity=True)
+
+    if not resolved.get("preview_url"):
+        preview_artist = resolved.get("artist")
+        if _is_unknown_artist(preview_artist):
+            preview_artist = artist_for_search or ""
+        preview, deezer_match = _resolve_preview_with_fallback(
+            resolved.get("name"),
+            preview_artist or "",
+            resolved.get("album"),
+        )
+        if preview:
+            resolved["preview_url"] = preview
+        if deezer_match:
+            if _is_unknown_artist(resolved.get("artist")) and deezer_match.get("artist"):
+                resolved["artist"] = deezer_match.get("artist")
+            if not resolved.get("album_cover_url") and deezer_match.get("album_cover_url"):
+                resolved["album_cover_url"] = deezer_match.get("album_cover_url")
+
+    if not resolved.get("image") and resolved.get("album_cover_url"):
+        resolved["image"] = resolved["album_cover_url"]
+    if not resolved.get("album_cover_url") and resolved.get("image"):
+        resolved["album_cover_url"] = resolved["image"]
+
+    return resolved
+
+
+def _resolve_preview_with_fallback(track_name: str, artist_name: str | None, album_name: str | None = None):
+    normalized_artist = artist_name
+    if _is_unknown_artist(normalized_artist):
+        normalized_artist = None
+
+    preview = None
+    if normalized_artist:
+        preview = get_itunes_preview(track_name, normalized_artist)
+    deezer_match = get_deezer_track_metadata(
+        track_name,
+        normalized_artist,
+        album_name,
+        require_preview=False,
+    )
+    if preview:
+        return preview, deezer_match
+    if deezer_match:
+        return deezer_match.get("preview_url"), deezer_match
+    return None, None
+
+
+def _dig_attach_audio_features(tracks: list[dict]) -> None:
+    supabase = get_supabase_client()
+    if supabase is None:
+        return
+    _attach_audio_features(tracks, supabase)
+
+
+dig_engine = DigEngine(
+    lastfm_client=lastfm_client,
+    spotify_auth_manager=spotify_auth_manager,
+    spotify_search_fn=search_track_on_spotify,
+    state_file="dig_state.json",
+    attach_audio_features_fn=_dig_attach_audio_features,
+)
+
 @app.post("/import/apple-music-url")
-def import_apple_music_playlist(request: ImportRequest):
+def import_apple_music_playlist(request: ImportRequest, _: None = Depends(require_internal_api_key)):
     print(f"[ML-Server] Importing Apple Music Playlist: {request.url}")
     try:
-        tracks = scrape_apple_music_playlist(request.url)
-        return {"count": len(tracks), "tracks": tracks}
+        safe_url = validate_import_url(request.url, platform="apple")
+        max_tracks = request.max_tracks if isinstance(request.max_tracks, int) and request.max_tracks > 0 else None
+        enrich_limit = request.enrich_limit if isinstance(request.enrich_limit, int) and request.enrich_limit > 0 else 80
+        tracks = scrape_apple_music_playlist(safe_url)
+        if isinstance(max_tracks, int):
+            tracks = tracks[:max_tracks]
+        tracks = _normalize_import_tracks(
+            tracks,
+            enrich_metadata=request.enrich_metadata,
+            enrich_limit=enrich_limit,
+        )
+        return {"count": len(tracks), "requested_max_tracks": max_tracks, "tracks": tracks}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         print(f"Error importing playlist: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/import/youtube-music-url")
-def import_youtube_playlist_endpoint(request: ImportRequest):
+def import_youtube_playlist_endpoint(request: ImportRequest, _: None = Depends(require_internal_api_key)):
     print(f"[ML-Server] Importing YouTube Music Playlist: {request.url}")
     try:
-        tracks = import_youtube_playlist(request.url)
-        return {"count": len(tracks), "tracks": tracks}
+        safe_url = validate_import_url(request.url, platform="youtube")
+        max_tracks = request.max_tracks if isinstance(request.max_tracks, int) and request.max_tracks > 0 else None
+        enrich_limit = request.enrich_limit if isinstance(request.enrich_limit, int) and request.enrich_limit > 0 else 80
+        tracks = import_youtube_playlist(safe_url, max_tracks=max_tracks)
+        tracks = _normalize_import_tracks(
+            tracks,
+            enrich_metadata=request.enrich_metadata,
+            enrich_limit=enrich_limit,
+        )
+        return {"count": len(tracks), "requested_max_tracks": max_tracks, "tracks": tracks}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         print(f"Error importing playlist: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/import/spotify-url")
-def import_spotify_playlist_endpoint(request: ImportRequest):
+def import_spotify_playlist_endpoint(request: ImportRequest, _: None = Depends(require_internal_api_key)):
     print(f"[ML-Server] Importing Spotify Playlist: {request.url}")
     try:
-        tracks = import_spotify_playlist(request.url)
-        return {"count": len(tracks), "tracks": tracks}
+        safe_url = validate_import_url(request.url, platform="spotify")
+        max_tracks = request.max_tracks if isinstance(request.max_tracks, int) and request.max_tracks > 0 else None
+        tracks = import_spotify_playlist(safe_url, max_tracks=max_tracks)
+        tracks = _normalize_import_tracks(tracks, enrich_metadata=False, enrich_limit=0)
+        return {"count": len(tracks), "requested_max_tracks": max_tracks, "tracks": tracks}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         print(f"Error importing playlist: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/import/resolve-track")
+def resolve_import_track_endpoint(request: ResolveTrackRequest, _: None = Depends(require_internal_api_key)):
+    if not request.name or not request.name.strip():
+        raise HTTPException(status_code=400, detail="Track name is required")
+
+    try:
+        track = _resolve_track_metadata(
+            request.name.strip(),
+            request.artist.strip() if request.artist else None,
+            request.album.strip() if request.album else None,
+        )
+        return {"track": track}
+    except Exception as e:
+        print(f"Error resolving imported track metadata: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 # --- Digging Modes Endpoints ---
@@ -417,11 +784,16 @@ def enrich_tracks_with_spotify(tracks: list, token: str | None):
         
         if s_info:
             preview_url = s_info.get('preview_url')
-            if not preview_url:
-                 # Fallback to iTunes if Spotify found track but no preview
-                 preview_url = get_itunes_preview(s_info['name'], s_info['artists'][0]['name'])
-
             album_image = s_info['album']['images'][0]['url'] if s_info['album']['images'] else t.get("image", "")
+            if not preview_url:
+                 preview_url, deezer_match = _resolve_preview_with_fallback(
+                     s_info['name'],
+                     s_info['artists'][0]['name'],
+                     (s_info.get("album") or {}).get("name"),
+                 )
+                 if not album_image and deezer_match:
+                     album_image = deezer_match.get("album_cover_url") or album_image
+
             results.append({
                 "name": s_info['name'],
                 "artist": s_info['artists'][0]['name'],
@@ -429,6 +801,7 @@ def enrich_tracks_with_spotify(tracks: list, token: str | None):
                 "album_cover_url": album_image,  # Provide both field names for compatibility
                 "preview_url": preview_url,
                 "id": s_info['id'],
+                "popularity": s_info.get("popularity"),
                 "type": t.get("type", "recommendation")
             })
         else:
@@ -438,10 +811,15 @@ def enrich_tracks_with_spotify(tracks: list, token: str | None):
             if isinstance(artist_name_str, dict):
                  artist_name_str = artist_name_str.get("name", "")
             
-            # iTunes Fallback
-            itunes_preview = get_itunes_preview(t_copy.get("name"), artist_name_str)
-            if itunes_preview:
-                t_copy["preview_url"] = itunes_preview
+            preview_url, deezer_match = _resolve_preview_with_fallback(
+                t_copy.get("name"),
+                artist_name_str,
+                t_copy.get("album"),
+            )
+            if preview_url:
+                t_copy["preview_url"] = preview_url
+            if deezer_match and deezer_match.get("album_cover_url") and not t_copy.get("image"):
+                t_copy["image"] = deezer_match.get("album_cover_url")
 
             if isinstance(t_copy.get("artist"), dict):
                  t_copy["artist"] = t_copy["artist"]["name"]
@@ -450,6 +828,7 @@ def enrich_tracks_with_spotify(tracks: list, token: str | None):
             existing_image = t_copy.get("image", "")
             t_copy["image"] = existing_image
             t_copy["album_cover_url"] = existing_image
+            t_copy["popularity"] = t_copy.get("popularity")
             results.append(t_copy)
     return results
 
@@ -458,6 +837,129 @@ class DigRequest(BaseModel):
     artist: str | None = None
     exclude_tracks: list[str] = []
     limit: int | None = None
+
+
+class DigSeedRequest(BaseModel):
+    type: Literal["artist", "track", "genre"]
+    value: str
+    artist: str | None = None
+
+
+class DigSessionCreateRequest(BaseModel):
+    user_id: str = "default"
+    mode: Literal["safe", "balanced", "deep"] = "balanced"
+    seed: DigSeedRequest
+    limit: int = 12
+    preferred_tags: list[str] = []
+    audio_preferences: dict | None = None
+
+
+class DigSessionNextRequest(BaseModel):
+    limit: int = 12
+
+
+class DigFeedbackV1Request(BaseModel):
+    session_id: str
+    action: Literal["play", "skip", "like", "save", "block_track", "block_artist", "deep_dig"]
+    track_id: str | None = None
+    track_name: str | None = None
+    artist_name: str | None = None
+
+
+class DigBranchRequest(BaseModel):
+    session_id: str
+    source_track_id: str | None = None
+    source_track_name: str | None = None
+    source_artist: str | None = None
+    branch_type: Literal["similar_tracks", "artist_network", "genre_neighbors", "credit_chain"] = "similar_tracks"
+    query: str | None = None
+    limit: int = 12
+
+
+class DigTrailResumeRequest(BaseModel):
+    user_id: str = "default"
+    mode: Literal["safe", "balanced", "deep"] | None = None
+    limit: int = 12
+
+
+@app.post("/v1/dig/sessions")
+def create_dig_session(request: DigSessionCreateRequest):
+    try:
+        return dig_engine.create_session(
+            user_id=request.user_id,
+            mode=request.mode,
+            seed=request.seed.model_dump(),
+            limit=request.limit,
+            preferred_tags=request.preferred_tags,
+            audio_preferences=request.audio_preferences or {},
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/v1/dig/sessions/{session_id}/next")
+def dig_session_next(session_id: str, request: DigSessionNextRequest):
+    try:
+        tracks = dig_engine.get_next_recommendations(session_id, limit=request.limit)
+        return {"session_id": session_id, "tracks": tracks}
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+
+@app.post("/v1/dig/feedback")
+def dig_feedback(request: DigFeedbackV1Request):
+    try:
+        result = dig_engine.register_feedback(
+            session_id=request.session_id,
+            action=request.action,
+            track_id=request.track_id,
+            track_name=request.track_name,
+            artist_name=request.artist_name,
+        )
+        return result
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+
+@app.post("/v1/dig/branch")
+def dig_branch(request: DigBranchRequest):
+    try:
+        return dig_engine.create_branch(
+            session_id=request.session_id,
+            branch_type=request.branch_type,
+            source_track_id=request.source_track_id,
+            source_track_name=request.source_track_name,
+            source_artist=request.source_artist,
+            query=request.query,
+            limit=request.limit,
+        )
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Session not found")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/v1/dig/trails/{trail_id}")
+def get_dig_trail(trail_id: str):
+    trail = dig_engine.get_trail(trail_id)
+    if trail is None:
+        raise HTTPException(status_code=404, detail="Trail not found")
+    return trail
+
+
+@app.post("/v1/dig/trails/{trail_id}/resume")
+def resume_dig_trail(trail_id: str, request: DigTrailResumeRequest):
+    try:
+        return dig_engine.resume_trail(
+            trail_id=trail_id,
+            user_id=request.user_id,
+            mode=request.mode,
+            limit=request.limit,
+        )
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Trail not found")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 @app.post("/dig/artist/recommend")
 async def dig_artist(request: DigRequest, user: str = "default"):
@@ -582,26 +1084,28 @@ def get_genre_tracks(request: DigRequest, user: str = "default"):
         raise HTTPException(status_code=500, detail=str(e))
 
 from services.spotify_exporter import create_spotify_playlist
-from fastapi.responses import RedirectResponse
 
 @app.get("/login/spotify")
 def login_spotify():
-    auth_url = spotify_auth_manager.get_authorize_url()
-    return RedirectResponse(auth_url)
+    raise HTTPException(
+        status_code=410,
+        detail="Deprecated endpoint. Use frontend /api/spotify/authorize.",
+    )
 
 @app.get("/callback")
-def spotify_callback(code: str):
-    token_info = spotify_auth_manager.get_token(code)
-    access_token = token_info['access_token']
-    # Redirect back to Frontend with token
-    return RedirectResponse(url=f"{SPOTIFY_LOGIN_REDIRECT_URL}#spotify_token={access_token}")
+def spotify_callback(code: str | None = None):
+    _ = code
+    raise HTTPException(
+        status_code=410,
+        detail="Deprecated endpoint. Use frontend /api/spotify/callback.",
+    )
 
 class ExportRequest(BaseModel):
     token: str
     track_ids: list
 
 @app.post("/export/spotify")
-def export_to_spotify(request: ExportRequest):
+def export_to_spotify(request: ExportRequest, _: None = Depends(require_internal_api_key)):
     # Convert IDs to URIs usually? spotipy add_items accepts IDs directly if prefix missing, 
     # but strictly it wants URIs "spotify:track:ID".
     # Assuming track_ids are pure IDs.
@@ -616,7 +1120,7 @@ class AnalyzeRequest(BaseModel):
     exclude_ids: list[str] = []
 
 @app.post("/analyze-and-recommend")
-def analyze_and_recommend(request: AnalyzeRequest, user: str = "default"):
+def analyze_and_recommend(request: AnalyzeRequest, user: str = "default", _: None = Depends(require_internal_api_key)):
     print(f"[ML-Server] [User: {user}] Analyzing {len(request.tracks)} tracks for recommendation...")
     try:
         # Get user-specific instances
@@ -626,7 +1130,15 @@ def analyze_and_recommend(request: AnalyzeRequest, user: str = "default"):
         # Pre-process exclusion list
         # 1. Exclude tracks from the imported playlist itself
         # 2. Exclude explicitly provided exclude_ids (e.g. previous recommendations, known gems)
-        exclude_set = set(t.lower() for t in request.exclude_ids)
+        exclude_set = set()
+        for value in request.exclude_ids:
+            if not isinstance(value, str):
+                continue
+            token = value.strip()
+            if not token:
+                continue
+            exclude_set.add(token)
+            exclude_set.add(token.lower())
         
         for t in request.tracks:
             # Construct ID format used by recommender: "Name - Artist"
@@ -689,14 +1201,8 @@ def analyze_and_recommend(request: AnalyzeRequest, user: str = "default"):
                 print(f"[ML-Server] [User: {user}] Fallback using default genre 'pop'")
                 recommendations = user_recommender.recommend_genre_focus("pop", limit=15, exclude_ids=list(exclude_set))
         
-        # 3. Enrich with Spotify Info (Optional, but good for UI)
-        # Using internal token for search if user token not provided
-        # Since this is a specialized endpoint, we might not have a user token in the request body currently.
-        # Let's use client credentials.
-        token = spotify_auth_manager.get_access_token()
-        if not token:
-             print("[ML-Server] No valid user token, attempting Client Credentials flow...")
-             token = spotify_auth_manager.get_client_credentials_token()
+        # 3. Enrich with Spotify Info using app-scoped client credentials only.
+        token = spotify_auth_manager.get_client_credentials_token()
 
         enriched_results = []
         
@@ -716,9 +1222,11 @@ def analyze_and_recommend(request: AnalyzeRequest, user: str = "default"):
                 album_cover_url = s_info['album']['images'][0]['url'] if s_info['album']['images'] else None
                 preview_url = s_info.get('preview_url')
             
-            # Fallback to iTunes for preview if Spotify failed or returned None
+            # Fallback: iTunes -> Deezer
             if not preview_url:
-                preview_url = get_itunes_preview(final_name, final_artist)
+                preview_url, deezer_match = _resolve_preview_with_fallback(final_name, final_artist, None)
+                if not album_cover_url and deezer_match:
+                    album_cover_url = deezer_match.get("album_cover_url")
 
             enriched_results.append({
                 "id": spotify_id if spotify_id else f"lastfm-{track['name']}",

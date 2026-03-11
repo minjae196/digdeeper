@@ -1,76 +1,181 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
+import {
+  Compass,
+  Disc3,
+  Import,
+  Radio,
+  Route,
+  Settings2,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-    Home,
-    ListPlus,
-    Compass,
-    Heart,
-    Settings,
-    Rocket,
-    AudioWaveform
-} from "lucide-react";
 
-const menus = [
-    { name: "Discover", href: "/", icon: Home },
-    { name: "Import Playlist", href: "/import", icon: ListPlus },
-    { name: "Genre Universe", href: "/genre", icon: Compass },
-    { name: "My Taste", href: "/my-taste", icon: Heart },
-    { name: "Settings", href: "/settings", icon: Settings },
+type MenuItem = {
+  id: string;
+  label: string;
+  mobileLabel: string;
+  href: string;
+  icon: LucideIcon;
+};
+
+const menus: MenuItem[] = [
+  {
+    id: "01",
+    label: "Discover",
+    mobileLabel: "Home",
+    href: "/",
+    icon: Compass,
+  },
+  {
+    id: "02",
+    label: "Live Session",
+    mobileLabel: "Session",
+    href: "/sessions",
+    icon: Radio,
+  },
+  {
+    id: "03",
+    label: "Trail Lab",
+    mobileLabel: "Trail",
+    href: "/trail",
+    icon: Route,
+  },
+  {
+    id: "04",
+    label: "Import",
+    mobileLabel: "Import",
+    href: "/import",
+    icon: Import,
+  },
+  {
+    id: "05",
+    label: "My Taste",
+    mobileLabel: "Taste",
+    href: "/my-taste",
+    icon: Disc3,
+  },
+  {
+    id: "06",
+    label: "Settings",
+    mobileLabel: "Settings",
+    href: "/settings",
+    icon: Settings2,
+  },
 ];
 
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname.startsWith(href);
+}
+
 export default function Sidebar() {
-    const pathname = usePathname();
+  const pathname = usePathname();
 
-    return (
-        <aside className="w-[280px] h-screen bg-[#111113] border-r border-[#1F1F23] flex flex-col p-8 gap-10 fixed left-0 top-0 z-50">
-            {/* Logo Area */}
-            <div className="flex items-center gap-3">
-                <AudioWaveform className="w-8 h-8 text-[#FF5C00]" />
-                <h1 className="text-white font-jetbrains text-lg font-bold tracking-widest">
-                    Dig Deeper
-                </h1>
+  return (
+    <>
+      <aside className="fixed top-0 left-0 z-40 hidden h-screen w-[292px] p-4 lg:block">
+        <div className="glass-panel grid-overlay flex h-full flex-col justify-between overflow-hidden p-5">
+          <div className="space-y-8">
+            <div className="rounded-2xl border border-[rgba(255,255,255,0.6)] bg-[linear-gradient(135deg,rgba(45,91,255,0.88),rgba(255,91,61,0.92))] p-4 text-white shadow-[0_15px_36px_rgba(43,63,129,0.38)]">
+              <p className="text-[0.66rem] font-semibold tracking-[0.16em] text-white/80">
+                MUSIC EXPLORATION
+              </p>
+              <h1 className="mt-2 font-display text-3xl leading-none">Dig Deeper</h1>
+              <p className="mt-3 text-xs text-white/85">
+                Find your next obsession with controllable discovery paths.
+              </p>
             </div>
 
-            {/* Navigation */}
-            <nav className="flex flex-col gap-2 w-full flex-1">
-                {menus.map((menu) => {
-                    const isActive = pathname === menu.href;
-                    return (
-                        <Link
-                            key={menu.name}
-                            href={menu.href}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${isActive
-                                    ? "bg-[#1A1A1D] text-white"
-                                    : "text-[#8B8B90] hover:text-white hover:bg-[#1A1A1D]/50"
-                                }`}
-                        >
-                            <menu.icon
-                                className={`w-5 h-5 ${isActive ? "text-[#FF5C00]" : "text-[#6B6B70]"
-                                    }`}
-                            />
-                            <span className={`text-sm ${isActive ? "font-medium" : "font-normal"}`}>
-                                {menu.name}
-                            </span>
-                        </Link>
-                    );
-                })}
+            <nav className="space-y-1">
+              {menus.map((menu) => {
+                const active = isActive(pathname, menu.href);
+                const Icon = menu.icon;
+                return (
+                  <Link
+                    key={menu.href}
+                    href={menu.href}
+                    className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all ${
+                      active
+                        ? "bg-[var(--surface)] shadow-[var(--shadow-card)]"
+                        : "text-[var(--text-sub)] hover:bg-[var(--surface-soft)]"
+                    }`}
+                  >
+                    <div
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                        active
+                          ? "border-transparent bg-[var(--accent)] text-white"
+                          : "border-[var(--line)] bg-[var(--surface)] text-[var(--text-sub)] group-hover:text-[var(--text-main)]"
+                      }`}
+                    >
+                      <Icon size={14} />
+                    </div>
+                    <div className="flex flex-1 items-center justify-between">
+                      <span
+                        className={`text-sm font-semibold ${
+                          active ? "text-[var(--text-main)]" : "group-hover:text-[var(--text-main)]"
+                        }`}
+                      >
+                        {menu.label}
+                      </span>
+                      <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                        {menu.id}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </nav>
+          </div>
 
-            {/* Upgrade Banner (Go Deeper) */}
-            <div className="w-full p-4 rounded-xl flex flex-col gap-3 bg-gradient-to-br from-[#FF5C00] to-[#FF8A4C]">
-                <div className="flex items-center gap-2 text-white">
-                    <Rocket className="w-5 h-5" />
-                    <span className="text-sm font-semibold font-inter">Go Deeper</span>
-                </div>
-                <p className="text-white/90 text-xs leading-relaxed">
-                    Unlock advanced AI analysis and unlimited digging history.
-                </p>
-                <button className="w-full py-2 bg-white/20 hover:bg-white/30 rounded-lg text-white text-xs font-semibold transition-colors">
-                    Upgrade Pro
-                </button>
+          <div className="space-y-4">
+            <div className="soft-panel bg-[var(--surface-soft)] p-4">
+              <p className="text-[0.62rem] font-semibold tracking-[0.14em] text-[var(--accent-cool)]">
+                TODAY GUIDE
+              </p>
+              <p className="mt-2 text-sm font-semibold text-[var(--text-main)]">
+                Start with one seed.
+                <br />
+                Save three tracks.
+                <br />
+                Export one playlist.
+              </p>
             </div>
-        </aside>
-    );
+
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3">
+              <p className="text-xs text-[var(--text-sub)]">Local profile</p>
+              <p className="mt-0.5 text-sm font-semibold text-[var(--text-main)]">
+                New Listener
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <nav className="fixed right-2 bottom-3 left-2 z-[60] rounded-2xl border border-[var(--line)] bg-[rgba(255,255,255,0.86)] p-1.5 shadow-[var(--shadow-soft)] backdrop-blur lg:hidden">
+        <ul className="grid grid-cols-6 gap-1">
+          {menus.map((menu) => {
+            const active = isActive(pathname, menu.href);
+            const Icon = menu.icon;
+            return (
+              <li key={menu.href}>
+                <Link
+                  href={menu.href}
+                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition-all ${
+                    active
+                      ? "bg-[var(--accent)] text-white"
+                      : "text-[var(--text-sub)] hover:bg-[var(--surface-soft)]"
+                  }`}
+                >
+                  <Icon size={13} />
+                  <span>{menu.mobileLabel}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
 }

@@ -1,286 +1,682 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Play, Pause, TrendingUp, Music2, Disc, Layers, RefreshCw, Search, Loader2, Eye, ArrowRight } from "lucide-react";
-import { digArtist, digTrack, Track } from "@/lib/api";
-import { useAudioPlayer } from "@/context/AudioPlayerContext";
 import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Loader2, Music2, Pause, Play } from "lucide-react";
+import {
+  createDigSession,
+  getYoutubeVideo,
+  resolveImportedTrack,
+  type DigMode,
+  type DigSeed,
+  type DigSeedType,
+  type DigTrack,
+} from "@/lib/api";
+import {
+  formatSeedLabel,
+  getCrateTracks,
+  getStoredDigSession,
+  getTrailHistory,
+  patchStoredDigSession,
+  saveSessionFromResponse,
+  type StoredDigSession,
+  type TrailHistoryItem,
+} from "@/lib/digSessionStore";
+import { useAudioPlayer } from "@/context/AudioPlayerContext";
 
-export default function Dashboard() {
-  const [tracks, setTracks] = useState<Track[]>([]);
+const QUICK_SEEDS: Array<DigSeed & { tag: string }> = [];
+
+const MODE_DESC: Record<DigMode, string> = {
+  safe: "낮은 탐색 리스크",
+  balanced: "발견과 안정의 균형",
+  deep: "희소성 중심 탐색",
+};
+
+function formatScore(score?: number): string {
+  if (typeof score !== "number") return "-";
+  return score.toFixed(2);
+}
+
+function formatDateLabel(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString();
+}
+
+function normalize(value: string | undefined): string {
+  return (value ?? "").trim().toLowerCase();
+}
+
+function getTrackIdentity(track: DigTrack): string {
+  const id = track.id?.trim();
+  if (id) return id;
+  return `${normalize(track.name)}::${normalize(track.artist)}`;
+}
+
+function isSameTrack(a: DigTrack, b: DigTrack): boolean {
+  const aId = a.id?.trim();
+  const bId = b.id?.trim();
+  if (aId && bId) return aId === bId;
+  return normalize(a.name) === normalize(b.name) && normalize(a.artist) === normalize(b.artist);
+}
+
+function getTrackCoverUrl(track: DigTrack): string {
+  const cover = track.album_cover_url || track.image;
+  if (cover && cover.trim()) return cover;
+  return buildFallbackCover(track);
+}
+
+function getTrackAlbumName(track: DigTrack): string | undefined {
+  if (typeof track.album === "string") return track.album;
+  if (track.album && typeof track.album === "object" && "name" in track.album) {
+    return track.album.name;
+  }
+  return undefined;
+}
+
+function mergeResolvedTrack(base: DigTrack, resolved: DigTrack): DigTrack {
+  const mergedCover = resolved.album_cover_url || resolved.image || base.album_cover_url || base.image;
+  return {
+    ...base,
+    ...resolved,
+    artist: resolved.artist || base.artist,
+    album_cover_url: mergedCover,
+    image: mergedCover,
+  };
+}
+
+function hashString(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash << 5) - hash + value.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function initialsFromTrack(track: DigTrack): string {
+  const seed = `${track.artist || ""} ${track.name || ""}`.trim();
+  if (!seed) return "DD";
+  const parts = seed.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+}
+
+function escapeSvgText(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function buildFallbackCover(track: DigTrack): string {
+  const key = `${track.name || ""}-${track.artist || ""}`;
+  const hash = hashString(key || "dig-deeper");
+  const hueA = hash % 360;
+  const hueB = (hueA + 48) % 360;
+  const title = escapeSvgText((track.name || "Unknown Track").slice(0, 20));
+  const subtitle = escapeSvgText((track.artist || "Unknown Artist").slice(0, 18));
+  const initials = escapeSvgText(initialsFromTrack(track));
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+      <defs>
+        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(${hueA}, 82%, 58%)" />
+          <stop offset="100%" stop-color="hsl(${hueB}, 78%, 44%)" />
+        </linearGradient>
+      </defs>
+      <rect width="240" height="240" fill="url(#g)" />
+      <rect x="16" y="16" width="208" height="208" rx="20" fill="rgba(18, 26, 48, 0.14)" />
+      <text x="120" y="118" text-anchor="middle" fill="white" font-size="54" font-family="Arial, sans-serif" font-weight="700">${initials}</text>
+      <text x="120" y="182" text-anchor="middle" fill="rgba(255,255,255,0.92)" font-size="14" font-family="Arial, sans-serif">${title}</text>
+      <text x="120" y="202" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="12" font-family="Arial, sans-serif">${subtitle}</text>
+    </svg>
+  `;
+
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+export default function HomePage() {
+  const [seedType, setSeedType] = useState<DigSeedType>("artist");
+  const [seedValue, setSeedValue] = useState("");
+  const [seedArtist, setSeedArtist] = useState("");
+  const [mode, setMode] = useState<DigMode>("safe");
   const [isLoading, setIsLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchMode, setSearchMode] = useState<"artist" | "track">("artist");
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [session, setSession] = useState<StoredDigSession | null>(null);
+  const [previewTracks, setPreviewTracks] = useState<DigTrack[]>([]);
+  const [trailHistory, setTrailHistory] = useState<TrailHistoryItem[]>([]);
+  const [crateTracks, setCrateTracks] = useState<DigTrack[]>([]);
+  const { currentTrack, isPlaying, pause, play, resume } = useAudioPlayer();
+  const [resolvingTrackIds, setResolvingTrackIds] = useState<Record<string, boolean>>({});
+  const attemptedResolveKeysRef = useRef<Set<string>>(new Set());
 
-  // Load initial recommendations on mount
   useEffect(() => {
-    loadInitialRecommendations();
+    const stored = getStoredDigSession();
+    const trails = getTrailHistory();
+    attemptedResolveKeysRef.current.clear();
+    setSession(stored);
+    setPreviewTracks(stored?.tracks ?? []);
+    setTrailHistory(trails);
+    setCrateTracks(getCrateTracks());
+
+    if (stored) {
+      setMode(stored.mode);
+      setSeedType(stored.seed.type);
+      setSeedValue(stored.seed.value);
+      setSeedArtist(stored.seed.artist ?? "");
+    }
   }, []);
 
-  const loadInitialRecommendations = async () => {
-    setIsLoading(true);
+  const resolveTrackMetadata = useCallback(async (track: DigTrack): Promise<DigTrack | null> => {
+    const identity = getTrackIdentity(track);
+    setResolvingTrackIds((prev) => ({ ...prev, [identity]: true }));
+
     try {
-      const result = await digArtist("The Weeknd", [], 6);
-      setTracks(result.tracks || []);
-    } catch (error) {
-      console.error("Failed to load recommendations:", error);
+      const resolved = (await resolveImportedTrack({
+        name: track.name,
+        artist: track.artist || "",
+        album: getTrackAlbumName(track),
+      })) as DigTrack;
+      const merged = mergeResolvedTrack(track, resolved);
+
+      setPreviewTracks((prev) => {
+        const next = prev.map((item) => (isSameTrack(item, track) ? mergeResolvedTrack(item, resolved) : item));
+        if (session) {
+          patchStoredDigSession({ tracks: next });
+        }
+        return next;
+      });
+
+      return merged;
+    } catch {
+      return null;
     } finally {
-      setIsLoading(false);
+      setResolvingTrackIds((prev) => {
+        const next = { ...prev };
+        delete next[identity];
+        return next;
+      });
     }
-  };
+  }, [session]);
 
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
+  useEffect(() => {
+    const candidates = previewTracks
+      .filter((track) => {
+        const identity = getTrackIdentity(track);
+        if (attemptedResolveKeysRef.current.has(identity)) return false;
+        return !track.preview_url || !getTrackCoverUrl(track);
+      })
+      .slice(0, 5);
 
-    setIsLoading(true);
-    try {
-      if (searchMode === "artist") {
-        const result = await digArtist(searchQuery, [], 6);
-        setTracks(result.tracks || []);
-      } else {
-        const result = await digTrack(searchQuery, "", [], 6);
-        setTracks(result || []);
+    if (candidates.length === 0) return;
+
+    let cancelled = false;
+    const hydrate = async () => {
+      for (const track of candidates) {
+        const identity = getTrackIdentity(track);
+        attemptedResolveKeysRef.current.add(identity);
+        if (cancelled) return;
+        await resolveTrackMetadata(track);
       }
-    } catch (error) {
-      console.error("Search failed:", error);
+    };
+
+    void hydrate();
+    return () => {
+      cancelled = true;
+    };
+  }, [previewTracks, resolveTrackMetadata]);
+
+  const metrics = useMemo(() => {
+    if (previewTracks.length === 0) {
+      return {
+        discoveryScore: 0,
+        newArtists: 0,
+        rarityRatio: 0,
+        crateCount: crateTracks.length,
+      };
+    }
+
+    const scoreSum = previewTracks.reduce(
+      (sum, track) => sum + (track.dig_score ?? 0),
+      0,
+    );
+    const discoveryScore = Math.round((scoreSum / previewTracks.length) * 100);
+    const newArtists = new Set(
+      previewTracks.map((track) => track.artist.toLowerCase()),
+    ).size;
+    const rareTracks = previewTracks.filter(
+      (track) =>
+        (typeof track.popularity === "number" && track.popularity <= 40) ||
+        (track.score_components?.rarity ?? 0) >= 0.7,
+    ).length;
+
+    return {
+      discoveryScore,
+      newArtists,
+      rarityRatio: Math.round((rareTracks / previewTracks.length) * 100),
+      crateCount: crateTracks.length,
+    };
+  }, [crateTracks.length, previewTracks]);
+
+  const recentEvents = useMemo(
+    () => trailHistory.slice(-4).reverse(),
+    [trailHistory],
+  );
+  const previewableSnapshotTracks = useMemo(
+    () => previewTracks.filter((track) => Boolean(track.preview_url)),
+    [previewTracks],
+  );
+
+  const handleApplySeed = (seed: DigSeed) => {
+    setSeedType(seed.type);
+    setSeedValue(seed.value);
+    setSeedArtist(seed.artist ?? "");
+    setError(null);
+  };
+
+  const handleStartSession = async () => {
+    if (!seedValue.trim()) {
+      setError("Seed value를 입력해주세요.");
+      return;
+    }
+
+    if (seedType === "track" && !seedArtist.trim()) {
+      setError("Track seed는 artist 이름이 필요합니다.");
+      return;
+    }
+
+    const seed: DigSeed = {
+      type: seedType,
+      value: seedValue.trim(),
+      artist: seedType === "track" ? seedArtist.trim() : undefined,
+    };
+
+    setIsLoading(true);
+    setError(null);
+    setStatus(null);
+    try {
+      const created = await createDigSession({ mode, seed, limit: 10 });
+      const stored = saveSessionFromResponse(created);
+      attemptedResolveKeysRef.current.clear();
+      setSession(stored);
+      setPreviewTracks(created.tracks ?? []);
+      setTrailHistory(getTrailHistory());
+      setCrateTracks(getCrateTracks());
+      setStatus("새 Dig Session이 생성되었습니다.");
+    } catch (requestError) {
+      const message =
+        requestError instanceof Error
+          ? requestError.message
+          : "세션 생성에 실패했습니다.";
+      setError(message);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleRefresh = () => {
-    if (searchQuery) {
-      handleSearch();
-    } else {
-      loadInitialRecommendations();
+  const handlePreview = async (track: DigTrack) => {
+    let playableTrack = track;
+    if (!playableTrack.preview_url || !getTrackCoverUrl(playableTrack)) {
+      const resolved = await resolveTrackMetadata(playableTrack);
+      if (resolved) {
+        playableTrack = resolved;
+      }
     }
-  };
 
-  return (
-    <div className="p-8 lg:p-10 flex flex-col gap-7 text-white min-h-screen bg-[#0A0A0B]">
-      {/* Header */}
-      <header className="flex justify-between items-center">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-serif text-white tracking-tight">Discover</h1>
-          <p className="text-[#6B6B70] text-sm">
-            Trace credits, map sonic genes, and own the leif you love.
-          </p>
-        </div>
+    if (!playableTrack.preview_url) {
+      const youtubeQuery = `${playableTrack.name} ${playableTrack.artist} official audio`.trim();
+      try {
+        const result = await getYoutubeVideo(youtubeQuery);
+        const url = result.videoId
+          ? `https://www.youtube.com/watch?v=${result.videoId}`
+          : `https://www.youtube.com/results?search_query=${encodeURIComponent(youtubeQuery)}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+        setStatus("미리듣기 URL이 없어 YouTube 결과를 열었습니다.");
+        setError(null);
+      } catch {
+        setError("미리듣기 URL을 찾지 못했습니다.");
+      }
+      return;
+    }
 
-        {/* Search + Connect */}
-        <div className="flex items-center gap-3">
-          <div className="bg-[#111113] border border-[#2A2A2E] rounded-lg px-4 py-2.5 flex items-center gap-3 w-64 focus-within:border-[#FF5C00] transition-colors">
-            <Search className="text-[#6B6B70]" size={16} />
-            <input
-              type="text"
-              placeholder="Search artist, track..."
-              className="bg-transparent border-none outline-none flex-1 text-sm text-white placeholder-[#4A4A4E]"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            />
-          </div>
-          <button className="bg-[#FF5C00] hover:bg-[#FF7A33] text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors">
-            Connect Spotify
-          </button>
-        </div>
-      </header>
+    const currentKey = currentTrack && `${currentTrack.name} - ${currentTrack.artist}`;
+    const nextKey = `${playableTrack.name} - ${playableTrack.artist}`;
 
-      {/* Metrics Row - 4 Cards */}
-      <section className="grid grid-cols-4 gap-4">
-        <StatCard label="RARITY SCORE" value="87" sub="+0% from avg" color="text-[#FF5C00]" />
-        <StatCard label="TRACKS DISCOVERED" value={String(tracks.length || 324)} sub="+6 this week" color="text-white" />
-        <StatCard label="GENRES EXPLORED" value="18" sub="3 new genres" color="text-white" badge="NEW" />
-        <StatCard label="ICEBERG DEPTH" value="5/10" sub="Intermediate lvl" color="text-white" />
-      </section>
-
-      {/* Main Content: Left (Recommended) + Right (Genre Universe) */}
-      <section className="flex gap-6 flex-1">
-        {/* Left: Recommended Digs */}
-        <div className="flex-1 bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 flex flex-col gap-5">
-          <div className="flex justify-between items-center">
-            <h2 className="text-sm font-semibold text-[#6B6B70] tracking-wider">Recommended Digs</h2>
-            <button
-              onClick={handleRefresh}
-              disabled={isLoading}
-              className="flex items-center gap-2 text-[#FF5C00] text-xs hover:underline disabled:opacity-50"
-            >
-              Based on last 5 digs
-              <RefreshCw size={12} className={isLoading ? "animate-spin" : ""} />
-            </button>
-          </div>
-
-          {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 size={32} className="animate-spin text-[#FF5C00]" />
-            </div>
-          ) : tracks.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-[#6B6B70] gap-2">
-              <Music2 size={40} strokeWidth={1} />
-              <p className="text-sm">No tracks yet. Search for an artist to start digging!</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {tracks.slice(0, 6).map((track, idx) => (
-                <TrackRow key={track.id || idx} track={track} rank={String(idx + 1)} />
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Right: Genre Universe Preview */}
-        <div className="w-80 bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 flex flex-col gap-5">
-          <div className="flex justify-between items-center">
-            <h2 className="text-sm font-semibold text-[#6B6B70] tracking-wider">Genre Universe</h2>
-            <Link href="/genre" className="text-[#FF5C00] text-xs hover:underline flex items-center gap-1">
-              Explore
-              <ArrowRight size={12} />
-            </Link>
-          </div>
-
-          {/* Genre Map Preview */}
-          <div className="flex-1 relative bg-gradient-radial from-[#1A1A1D] to-[#0A0A0B] rounded-xl overflow-hidden min-h-[280px]">
-            {/* Center Node */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-              <div className="w-16 h-16 rounded-full bg-[#FF5C00] shadow-[0_0_30px_rgba(255,92,0,0.4)] flex items-center justify-center">
-                <span className="text-white text-[10px] font-bold">Synthpop</span>
-              </div>
-            </div>
-
-            {/* Orbiting Nodes */}
-            <div className="absolute top-[20%] left-[25%]">
-              <div className="w-10 h-10 rounded-full bg-[#22C55E]/20 border border-[#22C55E]/40 flex items-center justify-center">
-                <span className="text-[#22C55E] text-[8px]">Electro</span>
-              </div>
-            </div>
-            <div className="absolute top-[25%] right-[20%]">
-              <div className="w-8 h-8 rounded-full bg-[#6B6B70]/20 border border-[#6B6B70]/40 flex items-center justify-center">
-                <span className="text-[#6B6B70] text-[7px]">Wave</span>
-              </div>
-            </div>
-            <div className="absolute bottom-[30%] left-[15%]">
-              <div className="w-9 h-9 rounded-full bg-[#FF5C00]/20 border border-[#FF5C00]/40 flex items-center justify-center">
-                <span className="text-[#FF5C00] text-[8px]">Retro</span>
-              </div>
-            </div>
-            <div className="absolute bottom-[20%] right-[25%]">
-              <div className="w-7 h-7 rounded-full bg-[#3B82F6]/20 border border-[#3B82F6]/40 flex items-center justify-center">
-                <span className="text-[#3B82F6] text-[7px]">Indie</span>
-              </div>
-            </div>
-
-            {/* Connection Lines */}
-            <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-30">
-              <line x1="50%" y1="50%" x2="25%" y2="20%" stroke="#FF5C00" strokeWidth="1" />
-              <line x1="50%" y1="50%" x2="80%" y2="25%" stroke="#FF5C00" strokeWidth="1" />
-              <line x1="50%" y1="50%" x2="15%" y2="70%" stroke="#FF5C00" strokeWidth="1" />
-              <line x1="50%" y1="50%" x2="75%" y2="80%" stroke="#FF5C00" strokeWidth="1" />
-            </svg>
-          </div>
-
-          <Link
-            href="/genre"
-            className="w-full py-3 bg-[#1A1A1D] hover:bg-[#2A2A2E] border border-[#2A2A2E] rounded-xl text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2"
-          >
-            <Eye size={14} />
-            View Full Map
-          </Link>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-// --- Components ---
-
-function StatCard({ label, value, sub, color, badge }: { label: string; value: string; sub: string; color: string; badge?: string }) {
-  return (
-    <div className="bg-[#111113] border border-[#1F1F23] p-5 rounded-xl flex flex-col gap-4 hover:border-[#2A2A2E] transition-colors">
-      <div className="flex justify-between items-start">
-        <span className="text-[10px] font-semibold text-[#6B6B70] tracking-widest uppercase">{label}</span>
-        {badge && (
-          <span className="text-[9px] font-bold text-[#22C55E] bg-[#22C55E]/10 px-2 py-0.5 rounded-full">{badge}</span>
-        )}
-      </div>
-      <div>
-        <div className={`text-3xl font-mono font-bold ${color}`}>{value}</div>
-        <div className="text-[#6B6B70] text-xs mt-1">{sub}</div>
-      </div>
-    </div>
-  );
-}
-
-function TrackRow({ track, rank }: { track: Track; rank: string }) {
-  const { currentTrack, isPlaying, play, pause, resume } = useAudioPlayer();
-
-  const isCurrentTrack = currentTrack?.name === track.name && currentTrack?.artist === track.artist;
-  const isThisPlaying = isCurrentTrack && isPlaying;
-
-  const handlePlay = () => {
-    if (!track.preview_url) return;
-
-    if (isCurrentTrack) {
+    if (currentKey === nextKey) {
       if (isPlaying) {
         pause();
       } else {
         resume();
       }
-    } else {
-      play({
-        id: track.id,
-        name: track.name,
-        artist: track.artist,
-        preview_url: track.preview_url,
-        album_cover_url: track.album_cover_url || track.image,
-      });
+      return;
     }
+
+    play({
+      id: playableTrack.id,
+      name: playableTrack.name,
+      artist: playableTrack.artist,
+      preview_url: playableTrack.preview_url,
+      album_cover_url: playableTrack.album_cover_url,
+      image: playableTrack.image,
+    });
   };
 
   return (
-    <div
-      className={`flex items-center justify-between p-4 rounded-xl transition-all cursor-pointer border ${isCurrentTrack
-          ? "bg-[#FF5C00]/10 border-[#FF5C00]/30"
-          : "bg-[#1A1A1D] hover:bg-[#202023] border-transparent hover:border-[#2A2A2E]"
-        }`}
-      onClick={handlePlay}
-    >
-      <div className="flex items-center gap-4">
-        {/* Rank */}
-        <span className={`font-mono text-sm w-5 ${isCurrentTrack ? "text-[#FF5C00]" : "text-[#6B6B70]"}`}>{rank}</span>
-
-        {/* Track Info */}
-        <div className="flex flex-col">
-          <span className={`text-sm font-medium ${isCurrentTrack ? "text-[#FF5C00]" : "text-white"}`}>{track.name}</span>
-          <span className="text-[#6B6B70] text-xs">{track.artist}</span>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-4">
-        {/* Playing Animation */}
-        {isThisPlaying && (
-          <div className="flex gap-0.5">
-            <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-            <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-            <span className="w-0.5 h-3 bg-[#FF5C00] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+    <div className="page-shell page-enter space-y-5 px-4 py-5 sm:px-6 lg:px-9 lg:py-7">
+      <section className="glass-panel grid gap-6 overflow-hidden p-5 lg:grid-cols-[1.15fr_0.85fr] lg:p-7">
+        <div className="relative z-10 space-y-4">
+          <span className="kicker">Music Discovery Studio</span>
+          <h1 className="font-display text-4xl leading-[1.02] text-[var(--text-main)] lg:text-6xl">
+            Build Your Next
+            <br />
+            Listening Journey
+          </h1>
+          <p className="max-w-xl text-sm text-[var(--text-sub)] lg:text-[0.95rem]">
+            추천을 수동으로 설계하고 branch를 확장해 보세요. 한 번의 seed로
+            세션을 시작하고 결과를 crate로 저장한 뒤 Spotify로 내보낼 수 있습니다.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link href="/sessions" className="btn-primary rounded-xl px-4 py-2.5">
+              Start Live Session
+            </Link>
+            <Link href="/trail" className="btn-secondary rounded-xl px-4 py-2.5">
+              Open Trail & Crate
+            </Link>
           </div>
-        )}
+        </div>
 
-        {/* Tags (if available) */}
-        {track.similarity && (
-          <span className="text-[10px] text-[#6B6B70] bg-[#1A1A1D] px-2 py-1 rounded-full">
-            {Math.round(track.similarity * 100)}% match
-          </span>
-        )}
+        <div className="stagger-in grid grid-cols-2 gap-3">
+          <MetricTile label="Discovery Score" value={String(metrics.discoveryScore)} />
+          <MetricTile label="New Artists" value={String(metrics.newArtists)} />
+          <MetricTile label="Rarity Ratio" value={`${metrics.rarityRatio}%`} />
+          <MetricTile label="Crate Saved" value={String(metrics.crateCount)} />
+        </div>
+      </section>
 
-        {/* Duration placeholder */}
-        <span className="text-[#6B6B70] text-xs font-mono">
-          {isThisPlaying ? (
-            <Pause size={14} className="text-[#FF5C00]" />
-          ) : (
-            <Play size={14} className={track.preview_url ? "text-[#6B6B70]" : "text-[#3A3A3E]"} />
+      <section className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
+        <div className="soft-panel p-5 lg:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-3xl text-[var(--text-main)]">Seed Composer</h2>
+            <span className="chip chip-active">{MODE_DESC[mode]}</span>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            {QUICK_SEEDS.length === 0 ? (
+              <p className="text-xs text-[var(--text-sub)]">
+                사전 seed가 비어 있습니다. 직접 입력해서 시작하세요.
+              </p>
+            ) : (
+              QUICK_SEEDS.map((seed, index) => (
+                <button
+                  key={`${seed.type}-${seed.value}-${index}`}
+                  type="button"
+                  onClick={() => handleApplySeed(seed)}
+                  className="chip"
+                >
+                  <span className="mr-1 text-[10px] uppercase text-[var(--text-muted)]">
+                    {seed.tag}
+                  </span>
+                  {formatSeedLabel(seed)}
+                </button>
+              ))
+            )}
+          </div>
+
+          <div className="mt-5 grid gap-3 md:grid-cols-[170px_1fr]">
+            <Field label="Seed Type">
+              <select
+                value={seedType}
+                onChange={(event) => setSeedType(event.target.value as DigSeedType)}
+                className="field-input"
+              >
+                <option value="artist">Artist</option>
+                <option value="track">Track</option>
+                <option value="genre">Genre</option>
+              </select>
+            </Field>
+
+            <Field label="Seed Value">
+              <input
+                value={seedValue}
+                onChange={(event) => setSeedValue(event.target.value)}
+                placeholder="Erika de Casier / uk garage / Hype Boy"
+                className="field-input"
+              />
+            </Field>
+          </div>
+
+          {seedType === "track" && (
+            <Field label="Track Artist" className="mt-3">
+              <input
+                value={seedArtist}
+                onChange={(event) => setSeedArtist(event.target.value)}
+                placeholder="NewJeans"
+                className="field-input"
+              />
+            </Field>
           )}
-        </span>
-      </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {(["safe", "balanced", "deep"] as DigMode[]).map((nextMode) => (
+              <button
+                key={nextMode}
+                type="button"
+                onClick={() => setMode(nextMode)}
+                className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                  mode === nextMode ? "btn-primary" : "btn-secondary"
+                }`}
+              >
+                {nextMode}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleStartSession}
+            disabled={isLoading}
+            className="btn-primary mt-4 w-full rounded-xl px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isLoading ? "Starting..." : "Create Dig Session"}
+          </button>
+
+          {isLoading && (
+            <div className="loading-search-card mt-4" role="status" aria-live="polite">
+              <div className="loading-search-grid">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[var(--text-main)]">
+                    음원 후보를 탐색하는 중입니다
+                  </p>
+                  <p className="mt-0.5 text-xs text-[var(--text-sub)]">
+                    취향 신호를 분석해서 추천 스냅샷을 만들고 있어요.
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                    Spotify · Last.fm · Deezer 메타데이터를 교차 검증 중
+                  </p>
+                  <div className="loading-bars mt-2" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {error && <p className="mt-3 text-sm font-semibold text-[var(--error)]">{error}</p>}
+          {status && <p className="mt-3 text-sm font-semibold text-[var(--ok)]">{status}</p>}
+        </div>
+
+        <div className="space-y-5">
+          <div className="soft-panel p-5">
+            <h3 className="font-display text-2xl text-[var(--text-main)]">
+              Recommended Snapshot
+            </h3>
+            {isLoading && (
+              <p className="loading-inline-chip mt-3" role="status" aria-live="polite">
+                <Loader2 size={11} className="animate-spin" />
+                <span>Searching Tracks</span>
+              </p>
+            )}
+            {isLoading && previewTracks.length === 0 ? (
+              <SnapshotSkeletonList />
+            ) : previewableSnapshotTracks.length === 0 ? (
+              <p className="mt-3 text-sm text-[var(--text-sub)]">
+                프리뷰 가능한 추천이 아직 없습니다.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {previewableSnapshotTracks.slice(0, 5).map((track) => {
+                  const imageUrl = getTrackCoverUrl(track);
+                  const trackKey = `${track.name} - ${track.artist}`;
+                  const currentKey = currentTrack && `${currentTrack.name} - ${currentTrack.artist}`;
+                  const isTrackPlaying = isPlaying && currentKey === trackKey;
+                  const identity = getTrackIdentity(track);
+                  const isResolving = Boolean(resolvingTrackIds[identity]);
+
+                  return (
+                    <li
+                      key={track.id || `${track.name}-${track.artist}`}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <div
+                          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--surface)]"
+                          style={
+                            imageUrl
+                              ? {
+                                  backgroundImage: `url(${imageUrl})`,
+                                  backgroundSize: "cover",
+                                  backgroundPosition: "center",
+                                }
+                              : undefined
+                          }
+                        >
+                          {!imageUrl && <Music2 size={15} className="text-[var(--text-sub)]" />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-[var(--text-main)]">
+                            {track.name}
+                          </p>
+                          <p className="truncate text-xs text-[var(--text-sub)]">{track.artist}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-[var(--accent)]">
+                          {formatScore(track.dig_score)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void handlePreview(track)}
+                          disabled={isResolving}
+                          className="btn-secondary flex h-8 min-w-[68px] items-center justify-center gap-1 rounded-lg px-2 text-[11px] disabled:cursor-not-allowed disabled:opacity-55"
+                        >
+                          {isResolving ? (
+                            "Finding..."
+                          ) : isTrackPlaying ? (
+                            <>
+                              <Pause size={12} />
+                              Pause
+                            </>
+                          ) : (
+                            <>
+                              <Play size={12} />
+                              Preview
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="soft-panel p-5">
+            <h3 className="font-display text-2xl text-[var(--text-main)]">Trail Radar</h3>
+            {recentEvents.length === 0 ? (
+              <p className="mt-3 text-sm text-[var(--text-sub)]">trail 이벤트가 아직 없습니다.</p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {recentEvents.map((event) => (
+                  <li
+                    key={`${event.trailId}-${event.createdAt}`}
+                    className="rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2"
+                  >
+                    <p className="text-xs font-semibold text-[var(--text-main)]">
+                      {event.seedLabel}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[var(--text-sub)]">
+                      {formatDateLabel(event.createdAt)} · {event.mode}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-3 text-xs text-[var(--text-muted)]">
+              Current branch: {session?.branchId.slice(0, 8) ?? "-"}
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
+  );
+}
+
+function MetricTile({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="soft-panel bg-[var(--surface)] p-4">
+      <p className="text-[10px] font-bold tracking-[0.11em] text-[var(--text-muted)]">
+        {label}
+      </p>
+      <p className="mt-1 font-display text-4xl text-[var(--text-main)]">{value}</p>
+    </div>
+  );
+}
+
+function SnapshotSkeletonList() {
+  return (
+    <ul className="mt-3 space-y-2">
+      {Array.from({ length: 5 }).map((_, index) => (
+        <li
+          key={`snapshot-skeleton-${index}`}
+          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <div className="loading-shimmer h-11 w-11 shrink-0 rounded-lg border border-[var(--line)]" />
+            <div className="min-w-0 flex-1">
+              <div className="loading-shimmer h-3 w-[74%] rounded-md" />
+              <div className="loading-shimmer mt-2 h-2.5 w-[42%] rounded-md" />
+            </div>
+          </div>
+          <div className="loading-shimmer h-6 w-[68px] rounded-lg" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Field({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className={`flex flex-col gap-1.5 ${className ?? ""}`}>
+      <span className="field-label">{label}</span>
+      {children}
+    </label>
   );
 }

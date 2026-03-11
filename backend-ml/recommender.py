@@ -58,15 +58,21 @@ class Recommender:
 
     def _dedupe_candidates(self, candidates, exclude_ids=None):
         unique_candidates = []
-        seen = set()
+        seen_lower = set()
         if exclude_ids:
             self.previous_ids.update(exclude_ids)
+        previous_ids_lower = {
+            str(tid).strip().lower()
+            for tid in self.previous_ids
+            if isinstance(tid, str) and tid.strip()
+        }
 
         for t in candidates:
             tid = self._track_id(t.get("name"), t.get("artist"))
-            if tid in seen or tid in self.previous_ids:
+            tid_lower = tid.strip().lower()
+            if tid_lower in seen_lower or tid_lower in previous_ids_lower:
                 continue
-            seen.add(tid)
+            seen_lower.add(tid_lower)
             t["id"] = tid
             unique_candidates.append(t)
         return unique_candidates

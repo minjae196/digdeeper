@@ -1,7 +1,13 @@
+import path from "path";
 import type { NextConfig } from "next";
 
+const repoRoot = path.join(process.cwd(), "..");
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  outputFileTracingRoot: repoRoot,
+  turbopack: {
+    root: repoRoot,
+  },
 };
 
 export default nextConfig;

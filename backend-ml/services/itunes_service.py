@@ -37,7 +37,8 @@ def get_itunes_preview(track_name, artist_name):
             data = response.json()
             if data['resultCount'] > 0:
                 best_match = None
-                best_score = 0
+                best_score = 0.0
+                has_artist = bool(clean_string(artist_name))
                 
                 print(f"[Preview Search] Target: '{track_name}' by '{artist_name}'")
 
@@ -77,13 +78,23 @@ def get_itunes_preview(track_name, artist_name):
                     
                     print(f"   -> Candidate: '{res_track}' by '{res_artist}' | T_Sim: {track_sim:.2f}, A_Sim: {artist_sim:.2f}")
 
-                    # Thresholds: Both must be reasonably high
-                    # Artist must be very close (> 0.6)
-                    # Track can be a bit looser but still decent (> 0.6)
-                    if track_sim > 0.6 and artist_sim > 0.6:
-                        if combined_score > best_score:
-                            best_score = combined_score
-                            best_match = preview_url
+                    # 제목+아티스트 중심 매칭을 우선한다.
+                    # 아티스트가 있으면 둘 다 충분히 유사해야 통과시킨다.
+                    is_track_ok = track_sim >= 0.72
+                    is_artist_ok = artist_sim >= 0.68
+                    is_combined_ok = combined_score >= 0.75
+                    is_track_strict = track_sim >= 0.92
+
+                    passes_threshold = False
+                    if has_artist:
+                        passes_threshold = is_track_ok and is_artist_ok and is_combined_ok
+                    else:
+                        # 아티스트 정보가 없는 경우는 오매칭 위험이 커서 거의 exact에 가깝게 제한
+                        passes_threshold = is_track_strict
+
+                    if passes_threshold and combined_score > best_score:
+                        best_score = combined_score
+                        best_match = preview_url
                 
                 if best_match:
                     print(f"   => MATCH FOUND! Score: {best_score:.2f}")

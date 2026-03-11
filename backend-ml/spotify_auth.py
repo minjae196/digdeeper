@@ -1,8 +1,9 @@
-import os
 import base64
 import requests
-import json
 import time
+
+from services.http_retry import request_with_retry
+
 
 class SpotifyAuthManager:
     def __init__(self, client_id, client_secret, redirect_uri, scope):
@@ -10,7 +11,10 @@ class SpotifyAuthManager:
         self.client_secret = client_secret
         self.redirect_uri = redirect_uri
         self.scope = scope
-        self.token_info = None # Stores access_token, refresh_token, expires_at
+        # Authorization Code token store (user-scoped).
+        self.user_token_info = None
+        # Client Credentials token store (app-scoped).
+        self.client_token_info = None
 
     def get_authorize_url(self):
         params = {
@@ -32,14 +36,22 @@ class SpotifyAuthManager:
             "code": code,
             "redirect_uri": self.redirect_uri
         }
-        response = requests.post("https://accounts.spotify.com/api/token", headers=headers, data=data)
+        response = request_with_retry(
+            "POST",
+            "https://accounts.spotify.com/api/token",
+            headers=headers,
+            data=data,
+            timeout=10,
+            max_retries=3,
+        )
         response.raise_for_status()
-        self.token_info = response.json()
-        self.token_info['expires_at'] = time.time() + self.token_info['expires_in']
-        return self.token_info
+        token_info = response.json()
+        token_info["expires_at"] = time.time() + token_info["expires_in"]
+        self.user_token_info = token_info
+        return token_info
 
     def refresh_token(self):
-        if not self.token_info or 'refresh_token' not in self.token_info:
+        if not self.user_token_info or "refresh_token" not in self.user_token_info:
             raise Exception("No refresh token available.")
 
         auth_header = base64.b64encode(f"{self.client_id}:{self.client_secret}".encode()).decode()
@@ -49,20 +61,30 @@ class SpotifyAuthManager:
         }
         data = {
             "grant_type": "refresh_token",
-            "refresh_token": self.token_info['refresh_token']
+            "refresh_token": self.user_token_info["refresh_token"]
         }
-        response = requests.post("https://accounts.spotify.com/api/token", headers=headers, data=data)
+        response = request_with_retry(
+            "POST",
+            "https://accounts.spotify.com/api/token",
+            headers=headers,
+            data=data,
+            timeout=10,
+            max_retries=3,
+        )
         response.raise_for_status()
         new_token_info = response.json()
-        self.token_info.update(new_token_info)
-        self.token_info['expires_at'] = time.time() + self.token_info['expires_in']
-        return self.token_info
+        previous_refresh_token = self.user_token_info.get("refresh_token")
+        self.user_token_info.update(new_token_info)
+        if previous_refresh_token and "refresh_token" not in self.user_token_info:
+            self.user_token_info["refresh_token"] = previous_refresh_token
+        self.user_token_info["expires_at"] = time.time() + self.user_token_info["expires_in"]
+        return self.user_token_info
 
     def get_access_token(self):
-        if self.token_info and time.time() < self.token_info['expires_at']:
-            return self.token_info['access_token']
-        elif self.token_info and 'refresh_token' in self.token_info:
-            return self.refresh_token()['access_token']
+        if self.user_token_info and time.time() < self.user_token_info["expires_at"]:
+            return self.user_token_info["access_token"]
+        elif self.user_token_info and "refresh_token" in self.user_token_info:
+            return self.refresh_token()["access_token"]
         return None
 
     def get_client_credentials_token(self):
@@ -72,11 +94,14 @@ class SpotifyAuthManager:
         Returns None if network/connection fails.
         """
         # Check if we already have a valid token
-        if self.token_info and 'access_token' in self.token_info:
+        if self.client_token_info and "access_token" in self.client_token_info:
             # Check if token is still valid (with 5 minute buffer)
-            if 'expires_at' in self.token_info and time.time() < (self.token_info['expires_at'] - 300):
-                print(f"✅ Reusing cached Spotify token (expires in {int(self.token_info['expires_at'] - time.time())}s)")
-                return self.token_info['access_token']
+            if "expires_at" in self.client_token_info and time.time() < (self.client_token_info["expires_at"] - 300):
+                print(
+                    "✅ Reusing cached Spotify token "
+                    f"(expires in {int(self.client_token_info['expires_at'] - time.time())}s)"
+                )
+                return self.client_token_info["access_token"]
         
         # Token expired or doesn't exist, get a new one
         try:
@@ -88,16 +113,23 @@ class SpotifyAuthManager:
             }
             data = {"grant_type": "client_credentials"}
             
-            response = requests.post("https://accounts.spotify.com/api/token", headers=headers, data=data, timeout=10)
+            response = request_with_retry(
+                "POST",
+                "https://accounts.spotify.com/api/token",
+                headers=headers,
+                data=data,
+                timeout=10,
+                max_retries=3,
+            )
             response.raise_for_status()
             
             token_data = response.json()
             # For client credentials, we don't get a refresh token, just an access token with expiry
-            self.token_info = token_data
-            self.token_info['expires_at'] = time.time() + self.token_info['expires_in']
+            token_data["expires_at"] = time.time() + token_data["expires_in"]
+            self.client_token_info = token_data
             
-            print(f"✅ New Spotify token obtained (valid for {self.token_info['expires_in']}s)")
-            return token_data['access_token']
+            print(f"✅ New Spotify token obtained (valid for {token_data['expires_in']}s)")
+            return token_data["access_token"]
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.RequestException) as e:
             print(f"⚠️ Failed to get Spotify token: {e}")
             return None

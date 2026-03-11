@@ -1,4 +1,5 @@
 from bandit.base import Bandit
+from services.state_store import read_json_file, write_json_file_atomic
 import random
 
 class ThompsonSampling(Bandit):
@@ -32,24 +33,19 @@ class ThompsonSampling(Bandit):
         return score
 
     def save_state(self):
-        import json
         try:
-            with open(self.state_file, 'w') as f:
-                json.dump(self.rewards, f)
+            write_json_file_atomic(self.state_file, self.rewards)
             print(f"[Bandit] State saved to {self.state_file}")
         except Exception as e:
             print(f"[Bandit] Error saving state: {e}")
 
     def load_state(self):
-        import json
-        import os
-        if os.path.exists(self.state_file):
-            try:
-                with open(self.state_file, 'r') as f:
-                    # Convert lists back to tuples if JSON loaded them as lists
-                    data = json.load(f)
-                    self.rewards = {k: tuple(v) for k, v in data.items()}
-                print(f"[Bandit] State loaded from {self.state_file}")
-            except Exception as e:
-                print(f"[Bandit] Error loading state: {e}")
-
+        try:
+            data = read_json_file(self.state_file)
+            # Convert lists back to tuples if JSON loaded them as lists
+            self.rewards = {k: tuple(v) for k, v in data.items()}
+            print(f"[Bandit] State loaded from {self.state_file}")
+        except FileNotFoundError:
+            return
+        except Exception as e:
+            print(f"[Bandit] Error loading state: {e}")

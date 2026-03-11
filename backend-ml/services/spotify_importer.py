@@ -1,7 +1,8 @@
+import os
+import sys
+
 import spotipy
 from spotipy.oauth2 import SpotifyClientCredentials
-import sys
-import os
 
 # Add parent directory to path to import config if run directly
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -12,7 +13,7 @@ except ImportError:
     SPOTIFY_CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID")
     SPOTIFY_CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET")
 
-def import_spotify_playlist(url: str):
+def import_spotify_playlist(url: str, max_tracks: int | None = None):
     """
     Imports a Spotify playlist.
     URL Format: https://open.spotify.com/playlist/...
@@ -27,28 +28,57 @@ def import_spotify_playlist(url: str):
         client_id=SPOTIFY_CLIENT_ID, 
         client_secret=SPOTIFY_CLIENT_SECRET
     )
-    sp = spotipy.Spotify(client_credentials_manager=client_credentials_manager)
+    sp = spotipy.Spotify(
+        client_credentials_manager=client_credentials_manager,
+        requests_timeout=10,
+        retries=3,
+        status_retries=3,
+        status_forcelist=(429, 500, 502, 503, 504),
+        backoff_factor=0.5,
+    )
     
     try:
         # url can be a direct ID or a full URL
-        results = sp.playlist_items(url, additional_types=['track'])
+        page_limit = 100
+        results = sp.playlist_items(
+            url,
+            additional_types=["track"],
+            limit=page_limit,
+            fields="items(track(type,id,name,preview_url,popularity,artists(name),album(name,images))),next",
+        )
         tracks = []
-        
-        items = results['items']
-        while results['next']:
+        while True:
+            for item in results.get("items", []):
+                track = item.get('track')
+                if not track:
+                    continue
+                if track.get("type") != "track":
+                    continue
+
+                album = track.get("album") or {}
+                album_images = album.get("images") or []
+                cover = album_images[0]["url"] if album_images else None
+                artists = track.get("artists") or []
+                artist_name = artists[0].get("name") if artists and isinstance(artists[0], dict) else "Unknown Artist"
+
+                tracks.append({
+                    "id": track.get("id"),
+                    "name": track.get('name'),
+                    "artist": artist_name or "Unknown Artist",
+                    "album": album.get("name", "Unknown Album"),
+                    "preview_url": track.get("preview_url"),
+                    "album_cover_url": cover,
+                    "image": cover,
+                    "popularity": track.get("popularity"),
+                })
+
+                if isinstance(max_tracks, int) and max_tracks > 0 and len(tracks) >= max_tracks:
+                    print(f"[SpotifyImporter] Reached max_tracks={max_tracks}.")
+                    return tracks
+
+            if not results.get('next'):
+                break
             results = sp.next(results)
-            items.extend(results['items'])
-            
-        for item in items:
-            track = item.get('track')
-            if not track:
-                continue
-                
-            tracks.append({
-                "name": track.get('name'),
-                "artist": track['artists'][0]['name'] if track.get('artists') else "Unknown Artist",
-                "album": track['album']['name'] if track.get('album') else "Unknown Album"
-            })
             
         print(f"[SpotifyImporter] Found {len(tracks)} tracks.")
         return tracks

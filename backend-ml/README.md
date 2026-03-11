@@ -41,6 +41,7 @@ Check status (single job):
 
 ```bash
 curl "http://localhost:8000/analysis/playlist-xray/<job_id>"
+```
 
 If the request exceeds `MAX_TRACKS_PER_JOB`, the API returns multiple `job_ids`.
 
@@ -59,4 +60,58 @@ Fallback to polling mode:
 ```bash
 QUEUE_MODE=poll python worker_service.py
 ```
+
+## Digging API (v1)
+
+Start a dig session:
+
+```bash
+curl -X POST "http://localhost:8000/v1/dig/sessions" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "default",
+    "mode": "balanced",
+    "seed": { "type": "artist", "value": "The Weeknd" },
+    "limit": 12,
+    "preferred_tags": ["synthpop", "indie"]
+  }'
+```
+
+Fetch next tracks:
+
+```bash
+curl -X POST "http://localhost:8000/v1/dig/sessions/<session_id>/next" \
+  -H "Content-Type: application/json" \
+  -d '{"limit": 12}'
+```
+
+Send feedback (hard negative support):
+
+```bash
+curl -X POST "http://localhost:8000/v1/dig/feedback" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "<session_id>",
+    "action": "block_track",
+    "track_id": "Song A - Artist 1"
+  }'
+```
+
+Create deep-dig branch:
+
+```bash
+curl -X POST "http://localhost:8000/v1/dig/branch" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "<session_id>",
+    "branch_type": "artist_network",
+    "source_track_id": "Song A - Artist 1",
+    "limit": 8
+  }'
+```
+
+Read trail:
+
+```bash
+curl "http://localhost:8000/v1/dig/trails/<trail_id>"
 ```

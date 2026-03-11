@@ -1,111 +1,153 @@
 "use client";
 
-import { User, Bell, Palette, Lock, LogOut, ChevronRight, Smartphone } from "lucide-react";
+import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  Lock,
+  LogOut,
+  Palette,
+  Smartphone,
+  User,
+} from "lucide-react";
 
 export default function SettingsPage() {
-    return (
-        <div className="p-10 flex flex-col gap-8 text-white min-h-screen max-w-4xl mx-auto">
+  return (
+    <div className="page-shell page-enter space-y-5 px-4 py-5 sm:px-6 lg:px-9 lg:py-7">
+      <header className="glass-panel p-5 lg:p-6">
+        <p className="kicker">Settings</p>
+        <h1 className="mt-3 font-display text-4xl text-[var(--text-main)] sm:text-5xl">Preferences</h1>
+        <p className="mt-2 text-sm text-[var(--text-sub)]">
+          계정, 연결 서비스, 앱 환경설정을 한 번에 관리합니다.
+        </p>
+      </header>
 
-            {/* Header */}
-            <header className="flex flex-col gap-2">
-                <h1 className="text-4xl font-serif text-[#FFFFFF]">Settings</h1>
-                <p className="text-[#6B6B70] text-sm">Manage your preferences and connected accounts.</p>
-            </header>
+      <div className="mx-auto grid w-full max-w-5xl gap-5">
+        <Section title="Account">
+          <SettingItem icon={User} label="Profile Information" value="Not configured" action="Set up" />
+          <SettingItem
+            icon={Lock}
+            label="Password & Security"
+            value="No recent activity"
+            action="Manage"
+          />
+        </Section>
 
-            {/* Settings Grid */}
-            <div className="flex flex-col gap-6 w-full">
+        <Section title="Connections">
+          <ConnectionItem
+            platform="Spotify"
+            status="Not Connected"
+            statusClass="text-[var(--text-sub)]"
+            iconColor="text-[#1DB954]"
+            iconBg="bg-[#1DB954]/10"
+            actionLabel="Connect"
+            actionClass="btn-primary"
+          />
+          <ConnectionItem
+            platform="Last.fm"
+            status="Not Connected"
+            statusClass="text-[var(--text-sub)]"
+            iconColor="text-[var(--accent)]"
+            iconBg="bg-[var(--accent)]/10"
+            actionLabel="Connect"
+            actionClass="btn-primary"
+          />
+        </Section>
 
-                {/* Account Section */}
-                <Section title="Account">
-                    <SettingItem icon={User} label="Profile Information" value="music_explorer_01" action="Edit" />
-                    <SettingItem icon={Lock} label="Password & Security" value="Last changed 3 months ago" action="Update" />
-                </Section>
+        <Section title="App Settings">
+          <SettingItem icon={Palette} label="Appearance" value="Default" action="Customize" />
+          <SettingItem icon={Bell} label="Notifications" value="Off" action="Manage" />
+        </Section>
 
-                {/* Connections Section */}
-                <Section title="Connections">
-                    <div className="flex items-center justify-between p-4 bg-[#111113] border border-[#1F1F23] rounded-xl hover:border-[#2A2A2E] transition-colors group">
-                        <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 rounded-full bg-[#1DB954]/10 flex items-center justify-center text-[#1DB954]">
-                                <Smartphone size={20} />
-                            </div>
-                            <div className="flex flex-col gap-0.5">
-                                <span className="text-sm font-medium text-white">Spotify</span>
-                                <span className="text-[11px] text-[#22C55E]">Connected</span>
-                            </div>
-                        </div>
-                        <button className="text-xs text-[#6B6B70] border border-[#2A2A2E] px-3 py-1.5 rounded-lg hover:text-white hover:border-white transition-colors">
-                            Disconnect
-                        </button>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-[#111113] border border-[#1F1F23] rounded-xl hover:border-[#2A2A2E] transition-colors group opacity-60">
-                        <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 rounded-full bg-[#FF5C00]/10 flex items-center justify-center text-[#FF5C00]">
-                                <Smartphone size={20} />
-                            </div>
-                            <div className="flex flex-col gap-0.5">
-                                <span className="text-sm font-medium text-white">Last.fm</span>
-                                <span className="text-[11px] text-[#6B6B70]">Not Connected</span>
-                            </div>
-                        </div>
-                        <button className="text-xs text-[#FF5C00] font-medium px-3 py-1.5 hover:underline">
-                            Connect
-                        </button>
-                    </div>
-                </Section>
-
-                {/* App Settings */}
-                <Section title="App Settings">
-                    <SettingItem icon={Palette} label="Appearance" value="Dark Mode" action="Waitlist" />
-                    <SettingItem icon={Bell} label="Notifications" value="Email, Push" action="Manage" />
-                </Section>
-
-                {/* Danger Zone */}
-                <div className="mt-8 pt-8 border-t border-[#1F1F23] flex justify-between items-center">
-                    <div className="flex flex-col gap-1">
-                        <span className="text-sm font-medium text-white">Log Out</span>
-                        <span className="text-xs text-[#6B6B70]">Sign out of your account on this device.</span>
-                    </div>
-                    <button className="flex items-center gap-2 px-4 py-2 border border-[#2A2A2E] bg-[#1A1A1D] rounded-lg text-xs font-semibold text-[#FF4444] hover:bg-[#FF4444]/10 hover:border-[#FF4444]/30 transition-colors">
-                        <LogOut size={14} />
-                        Log Out
-                    </button>
-                </div>
-
-            </div>
+        <div className="soft-panel mt-1 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-[var(--text-main)]">Log Out</p>
+            <p className="text-xs text-[var(--text-sub)]">현재 디바이스에서 계정 세션을 종료합니다.</p>
+          </div>
+          <button className="btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[var(--error)] hover:border-[rgba(207,52,71,0.4)] hover:bg-[rgba(207,52,71,0.08)]">
+            <LogOut size={14} />
+            Log Out
+          </button>
         </div>
-    );
+      </div>
+    </div>
+  );
 }
 
-// --- Components ---
-
-function Section({ title, children }: any) {
-    return (
-        <div className="flex flex-col gap-3">
-            <h3 className="text-xs font-bold text-[#6B6B70] uppercase tracking-widest ml-1">{title}</h3>
-            <div className="flex flex-col gap-3">
-                {children}
-            </div>
-        </div>
-    );
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="soft-panel p-4 sm:p-5">
+      <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-sub)]">{title}</h2>
+      <div className="space-y-2">{children}</div>
+    </section>
+  );
 }
 
-function SettingItem({ icon: Icon, label, value, action }: any) {
-    return (
-        <div className="flex items-center justify-between p-4 bg-[#111113] border border-[#1F1F23] rounded-xl hover:border-[#2A2A2E] hover:bg-[#161618] transition-all cursor-pointer group">
-            <div className="flex items-center gap-4">
-                <div className="p-2 rounded-lg bg-[#1A1A1D] text-[#6B6B70] group-hover:text-white transition-colors">
-                    <Icon size={18} />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                    <span className="text-sm font-medium text-white">{label}</span>
-                    <span className="text-[11px] text-[#6B6B70]">{value}</span>
-                </div>
-            </div>
-            <div className="flex items-center gap-2 text-[#6B6B70] group-hover:text-white transition-colors">
-                <span className="text-xs">{action}</span>
-                <ChevronRight size={14} />
-            </div>
+function SettingItem({
+  icon: Icon,
+  label,
+  value,
+  action,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  action: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="group flex w-full items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left transition-colors hover:bg-[var(--surface-soft)]"
+    >
+      <div className="flex items-center gap-3">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] text-[var(--text-sub)]">
+          <Icon size={16} />
         </div>
-    );
+        <div>
+          <p className="text-sm font-semibold text-[var(--text-main)]">{label}</p>
+          <p className="text-xs text-[var(--text-sub)]">{value}</p>
+        </div>
+      </div>
+      <div className="flex items-center gap-1 text-xs text-[var(--text-sub)] group-hover:text-[var(--text-main)]">
+        <span>{action}</span>
+        <ChevronRight size={14} />
+      </div>
+    </button>
+  );
+}
+
+function ConnectionItem({
+  platform,
+  status,
+  statusClass,
+  iconColor,
+  iconBg,
+  actionLabel,
+  actionClass,
+}: {
+  platform: string;
+  status: string;
+  statusClass: string;
+  iconColor: string;
+  iconBg: string;
+  actionLabel: string;
+  actionClass: string;
+}) {
+  return (
+    <div className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
+      <div className="flex items-center gap-3">
+        <div className={`flex h-9 w-9 items-center justify-center rounded-full ${iconBg} ${iconColor}`}>
+          <Smartphone size={18} />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-[var(--text-main)]">{platform}</p>
+          <p className={`text-[11px] ${statusClass}`}>{status}</p>
+        </div>
+      </div>
+      <button type="button" className={`${actionClass} rounded-lg px-3 py-1.5`}>
+        {actionLabel}
+      </button>
+    </div>
+  );
 }

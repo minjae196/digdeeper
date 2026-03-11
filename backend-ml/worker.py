@@ -5,6 +5,7 @@ from typing import Any, Dict, Iterable, List, Optional
 import aiohttp
 
 from supabase_client import get_supabase_client
+from services.url_safety import is_safe_public_media_url, is_spotify_preview_url
 
 
 DEFAULT_RANGE_BYTES = 200000
@@ -12,9 +13,14 @@ CONCURRENCY = 20
 
 
 async def fetch_preview_range(session: aiohttp.ClientSession, url: str, max_bytes: int) -> Optional[bytes]:
+    if not is_safe_public_media_url(url):
+        return None
+
     headers = {"Range": f"bytes=0-{max_bytes - 1}"}
     try:
         async with session.get(url, headers=headers, timeout=20) as response:
+            if not is_safe_public_media_url(str(response.url)):
+                return None
             if response.status not in {200, 206}:
                 return None
             return await response.read()
@@ -99,6 +105,21 @@ async def process_track(
 
         preview_url = track.get("preview_url")
         preview_bytes = None
+        if preview_url and is_spotify_preview_url(preview_url):
+            upsert_audio_features(
+                supabase,
+                song_id,
+                {
+                    "bpm": None,
+                    "key_tonal": None,
+                    "key_scale": None,
+                    "energy": None,
+                    "valence": None,
+                    "analysis_status": "blocked_policy",
+                },
+            )
+            return song_id
+
         if preview_url:
             preview_bytes = await fetch_preview_range(session, preview_url, DEFAULT_RANGE_BYTES)
 
